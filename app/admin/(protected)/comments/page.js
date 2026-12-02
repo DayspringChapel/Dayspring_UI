@@ -8,6 +8,7 @@ import management from '@/components/admin/Management.module.css';
 import LoadingSpinner from '@/components/LoadingSpinner';
 import AdminToast, { useToast } from '@/components/admin/AdminToast';
 import AdminConfirm, { useConfirm } from '@/components/admin/AdminConfirm';
+import CommentMonthGroups from '@/components/CommentMonthGroups';
 
 const TABS = [
     { key: 'Pending', label: 'Needs review' },
@@ -17,7 +18,8 @@ const TABS = [
 ];
 
 function formatWhen(iso) {
-    return new Date(iso).toLocaleString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' });
+    if (!Number.isFinite(Date.parse(iso || ''))) return 'Date unavailable';
+    return new Date(iso).toLocaleString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'Africa/Lagos' });
 }
 
 export default function SocialCommunityPage() {
@@ -131,7 +133,7 @@ function CommentsModerationPage() {
 
             <div className={styles.header}>
                 <h2>Community inbox</h2>
-                <p>View the latest 200 website and imported YouTube comments. All comments are shown first; use Needs review for comments awaiting approval.</p>
+                <p>Browse the latest 200 website and imported YouTube comments by month, newest first. Expand an older month to review its conversations, or use Needs review for comments awaiting approval.</p>
             </div>
 
             <p className={styles.sourceNote}>Facebook and Instagram comments are managed in <a className={styles.link} href="https://business.facebook.com/latest/inbox/all" target="_blank" rel="noopener noreferrer">Meta Business Suite</a>; they are not imported into this inbox. Connected YouTube live chat messages also appear here during the broadcast.</p>
@@ -163,8 +165,7 @@ function CommentsModerationPage() {
                     <p>{status === 'Pending' ? 'Nothing is waiting for review.' : 'No comments found.'}</p>
                 </div>
             ) : (
-                <div className={styles.list}>
-                    {comments.map((c) => {
+                <CommentMonthGroups comments={comments} listClassName={styles.list} renderComment={(c) => {
                         const busy = busyId === c.id;
                         return (
                             <article key={c.id} className={styles.card}>
@@ -199,8 +200,7 @@ function CommentsModerationPage() {
                                 </div>
                             </article>
                         );
-                    })}
-                </div>
+                    }} />
             )}
         </div>
     );

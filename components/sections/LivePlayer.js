@@ -15,14 +15,14 @@ function PlayerFrame({embed,title,platform,onState,onError}) {
     },[embed,title,platform]);
     return <div className={styles.player}><div ref={host} /></div>;
 }
-export default function LivePlayer({stream,embed}) {
-    const audience=useLiveAudience(stream);const counts=audience.counts;
+export default function LivePlayer({stream,embed,recording=false,title}) {
+    const audience=useLiveAudience(stream,!recording);const counts=audience.counts;
     return <>
-        {embed?<PlayerFrame embed={embed} title={`${stream.label} Live Stream`} platform={stream.platform} onState={audience.onPlayerState} onError={audience.onPlayerError}/>:<div className={styles.empty}><span className={styles.eyebrow}>{stream.label} LIVE</span><h2>Continue watching on {stream.label}</h2><p>{stream.platform==='instagram'?'This platform opens its live player in its own app or website.':'This broadcast is available through its original player.'}</p><a className={styles.primary} href={stream.url} onClick={audience.onOutbound} target="_blank" rel="noopener noreferrer">Watch live on {stream.label} ↗</a></div>}
-        <div className={styles.caption}><div><h2>{stream.label} live broadcast</h2>{stream.description&&<p>{stream.description}</p>}</div><a href={stream.url} onClick={audience.onOutbound} target="_blank" rel="noopener noreferrer">Open in {stream.label} ↗</a></div>
-        <div className={styles.audience} aria-label="Website livestream audience">
+        {embed?<PlayerFrame embed={embed} title={recording?title||'Service recording':`${stream.label} Live Stream`} platform={stream.platform} onState={audience.onPlayerState} onError={audience.onPlayerError}/>:<div className={styles.empty}><h2>This video cannot be embedded</h2><p>{stream.platform==='instagram'?'This platform opens its live player in its own app or website.':'The video owner or YouTube has restricted website playback.'}</p><a className={styles.primary} href={stream.url} onClick={audience.onOutbound} target="_blank" rel="noopener noreferrer">Open original video ↗</a></div>}
+        <div className={styles.caption}><h2>{title||'Live service | Dayspring Chapel'}</h2><div className={styles.channel}><span className={styles.channelMark}>D</span><div><strong>Dayspring Chapel VLBC</strong><p>Join our services</p></div></div></div>
+        {!recording && <div className={styles.audience} aria-label="Website livestream audience">
             <span title="Browsers reporting active playback on this website within the last 45 seconds. Updated approximately every 15 seconds."><strong>{counts?.playbackMeasured===false?'—':counts?counts.watching.toLocaleString():'—'}</strong> watching here</span>
             <span title="Playback sessions started on this website for this broadcast. Refreshing and playing again can create another view; this is not YouTube’s official view count."><strong>{counts?.playbackMeasured===false?'—':counts?counts.views.toLocaleString():'—'}</strong> website views</span>
-        </div>
+        </div>}
     </>;
 }

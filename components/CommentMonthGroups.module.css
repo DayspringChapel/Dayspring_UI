@@ -1,0 +1,11 @@
+.groups { display:grid; gap:16px; min-width:0; }
+.month { border:1px solid #dce3ec; border-radius:12px; background:#fff; color:#172b43; min-width:0; overflow:hidden; }
+.heading { display:flex; align-items:center; flex-wrap:wrap; gap:8px 12px; cursor:pointer; padding:16px; background:#f3f6fa; color:#172b43; list-style:none; }
+.heading::-webkit-details-marker { display:none; }
+.heading::before { content:'›'; font-size:22px; line-height:1; font-weight:700; transform:rotate(0); }
+.month[open] > .heading::before { transform:rotate(90deg); }
+.heading:focus-visible { outline:3px solid #bd5c1c; outline-offset:-3px; }
+.title { font-weight:750; font-size:15px; }
+.count { margin-left:auto; font-size:12px; font-weight:650; padding:4px 9px; border-radius:20px; background:#e3eaf3; color:#344a65; }
+.content { padding:16px; min-width:0; list-style:none; margin:0; }
+@media(max-width:480px) { .heading,.content { padding:12px; } .count { font-size:11px; } }

@@ -192,6 +192,7 @@ export default function Sidebar({ isOpen, setIsOpen }) {
             children: [
                 ...(role === 'superAdmin' ? [{title:'Approval audit',path:'/admin/approval-audit',permission:'CanApproveAsSuperAdmin'}] : []),
                 { title: 'Media library', path: '/admin/media', anyPermission: PERMISSION_GROUPS.media },
+                ...(['superAdmin','churchMedia'].includes(role) ? [{title:'YouTube organization',path:'/admin/media/youtube',anyPermission:PERMISSION_GROUPS.media}] : []),
                 { title: 'Events & programs', path: '/admin/events', anyPermission: ['CanManageEvent', 'CanUploadContent'] },
                 {
                     title: 'Workflow',

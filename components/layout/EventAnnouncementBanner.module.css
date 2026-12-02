@@ -1,0 +1,24 @@
+.banner { display:flex; align-items:stretch; width:100%; min-width:0; min-height:64px; background:#fff1d6; color:#172b43; border-top:1px solid #edcb86; border-bottom:1px solid #edcb86; isolation:isolate; }
+.label { display:flex; align-items:center; justify-content:center; flex-shrink:0; gap:9px; padding:0 20px; font-size:11px; font-weight:800; letter-spacing:.04em; text-transform:uppercase; background:#fff1d6; z-index:1; }
+.label svg { flex-shrink:0; }
+.viewport { min-width:0; flex:1; overflow:hidden; mask-image:linear-gradient(to right,transparent,#000 16px,#000 calc(100% - 16px),transparent); }
+.track { display:flex; width:max-content; height:100%; animation:event-scroll var(--event-duration,30s) linear infinite; }
+.group { display:flex; flex-shrink:0; align-items:center; padding:8px 0; }
+.item { display:flex; align-items:center; gap:24px; flex-shrink:0; padding:0 26px; border-right:1px solid #dfbc79; text-decoration:none; color:#172b43; min-height:46px; }
+.info { display:grid; gap:3px; max-width:260px; }
+.info strong { font-size:13px; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.info > span { max-width:240px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-size:11px; color:#435168; }
+.item time { display:grid; gap:3px; font-size:12px; font-weight:650; white-space:nowrap; }
+.item time span { font-size:11px; font-weight:600; color:#435168; }
+.item:hover strong { text-decoration:underline; text-underline-offset:3px; }
+.pause { align-self:center; display:grid; place-items:center; min-width:44px; min-height:44px; margin:0 10px; border:1px solid #c59e59; border-radius:8px; background:#fff9ef; color:#172b43; font-size:18px; font-weight:800; cursor:pointer; flex-shrink:0; }
+.pause:focus-visible,.item:focus-visible { outline:3px solid #8e471a; outline-offset:-3px; border-radius:5px; }
+.banner[data-paused=true] .track { animation-play-state:paused; }
+@media(hover:hover) { .banner:hover .track { animation-play-state:paused; } }
+/* Keyboard users get a stable, horizontally scrollable list, not moving focus targets. */
+.viewport:focus-within { overflow-x:auto; mask-image:none; }
+.viewport:focus-within .track { animation:none; transform:none; }
+.viewport:focus-within .copy { display:none; }
+@keyframes event-scroll { from { transform:translateX(0); } to { transform:translateX(calc(-1 * var(--event-distance,0px))); } }
+@media(prefers-reduced-motion:reduce) { .track { animation:none; transform:none; } .copy { display:none; } .viewport { overflow-x:auto; mask-image:none; scrollbar-width:thin; } }
+@media(max-width:600px) { .banner { min-height:60px; } .label { padding:0 10px; } .label > span { display:none; } .pause { margin:0 6px; } .item { padding:0 16px; gap:14px; } .info { max-width:150px; } .info > span { max-width:150px; } .item time { font-size:11px; } }

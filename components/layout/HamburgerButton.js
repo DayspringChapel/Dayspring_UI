@@ -2,7 +2,7 @@
 
 import Image from '@/components/PublicImage';
 
-export default function HamburgerButton({ onClick, expanded }) {
+export default function HamburgerButton({ onClick, expanded, light = false }) {
     return (
         <button
             onClick={onClick}
@@ -17,6 +17,7 @@ export default function HamburgerButton({ onClick, expanded }) {
                 width={24}
                 height={24}
                 className="w-6 h-6"
+                style={light ? { filter: 'brightness(0)' } : undefined}
             />
         </button>
     );

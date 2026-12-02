@@ -1,30 +1,32 @@
-.page { color: #172b43; background: #f5f7fa; padding: 64px 24px 80px; min-height: 75vh; }
-.inner { max-width: 1120px; margin: auto; min-width: 0; }
-.heading { display: flex; justify-content: space-between; gap: 24px; flex-wrap: wrap; align-items: center; margin-bottom: 28px; }
-.heading h1 { margin: 10px 0; font-size: clamp(32px,5vw,54px); font-weight: 800; line-height: 1.1; }
-.heading p,.shareCard p,.empty p,.caption p { color: #5b6b80; line-height: 1.7; }
-.eyebrow { font-size: 11px; color: #a94f17 !important; letter-spacing: .15em; font-weight: 750; }
-.live,.badge { border: 1px solid #dce3ec; border-radius: 24px; padding: 10px 16px; font-size: 12px; font-weight: 750; }
-.live { background: #ef334020; color: #b42335; border-color: #ef334040; }
-.card { overflow: hidden; border: 1px solid #dce3ec; border-radius: 18px; background: #fff; box-shadow: 0 12px 36px #172b4310; }
-.player { position: relative; aspect-ratio: 16/9; background: #000; }
-.player iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
-.platforms { display: flex; flex-wrap: wrap; gap: 10px; padding: 16px 20px; border-bottom: 1px solid #e5eaf1; }
-.page button,.primary { min-height: 44px; padding: 11px 18px; border: 1px solid #c9d3e0; border-radius: 8px; color: inherit; background: transparent; font: inherit; font-size: 14px; cursor: pointer; }
-.page button[aria-pressed=true],.primary { background: #d9752c; border-color: #d9752c; color: #fff; font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; }
-.page button:disabled { opacity: .6; cursor: wait; }
-.empty { min-height: 350px; padding: 40px 24px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; text-align: center; }
-.empty h2 { font-size: clamp(22px,3vw,30px); font-weight: 750; }
-.empty p { max-width: 540px; }
-.symbol { width: 64px; height: 64px; display: grid; place-items: center; border-radius: 50%; background: #d9752c20; color: #a94f17; }
-.caption { padding: 24px; display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; align-items: center; }
-.caption h2,.shareCard h2 { font-size: 20px; font-weight: 750; margin-bottom: 8px; }
-.caption p { white-space: pre-line; overflow-wrap: anywhere; }
-.caption a { color: #a94f17; }
-.audience { display:flex; flex-wrap:wrap; gap:24px; padding:0 24px 22px; color:#5b6b80; font-size:13px; }
-.audience span { display:inline-flex; gap:8px; align-items:center; }
-.audience strong { color:#172b43; font-size:20px; font-variant-numeric:tabular-nums; }
-.shareCard { margin-top: 16px; padding: 28px; background: #fff; border: 1px solid #dce3ec; border-radius: 16px; }
-.error { background: #fff3e8; color: #92400e; padding: 16px; border-radius: 10px; margin-bottom: 20px; }
-.page :is(a,button,input):focus-visible { outline: 3px solid #a94f17; outline-offset: 3px; }
-@media(max-width:600px) { .page { padding: 32px 14px 48px; } .empty { min-height: 290px; padding: 30px 18px; } .caption,.shareCard { padding: 20px; } .heading { gap: 16px; } .platforms { padding: 14px; } }
+.page { color:#172b43; background:#fff; padding:22px 24px 64px; min-height:75vh; }
+.inner { max-width:1440px; margin:auto; min-width:0; }
+.breadcrumb { display:flex; align-items:center; flex-wrap:wrap; gap:12px; font-size:12px; color:#526177; margin-bottom:20px; min-height:30px; }
+.breadcrumb h1 { color:#a94f17; font-size:13px; font-weight:750; }
+.live { color:#b42335; font-size:11px; font-weight:800; margin-left:auto; }
+.backLive { position:sticky; top:65px; z-index:20; background:#c5273b !important; color:#fff !important; border-color:#c5273b !important; }
+.card { overflow:hidden; border:1px solid #dce3ec; border-radius:13px; background:#fff; }
+.player { position:relative; aspect-ratio:16/9; background:#000; }
+.player iframe { position:absolute; inset:0; width:100%; height:100%; border:0; }
+.caption { padding:18px 18px 10px; }
+.caption h2 { font-size:clamp(19px,2vw,25px); font-weight:800; line-height:1.35; margin-bottom:14px; overflow-wrap:anywhere; }
+.channel { display:flex; align-items:center; gap:10px; font-size:13px; }
+.channel p { color:#526177; font-size:12px; margin-top:3px; }
+.channelMark { display:grid; place-items:center; height:38px; width:38px; border-radius:50%; background:#c55a17; color:#fff; font-size:22px; font-weight:700; }
+.audience { display:flex; flex-wrap:wrap; gap:20px; padding:4px 18px 18px; color:#526177; font-size:12px; }
+.audience span { display:inline-flex; gap:6px; align-items:center; }
+.audience strong { color:#172b43; font-size:15px; font-variant-numeric:tabular-nums; }
+.recordingStats { padding:4px 18px 18px; color:#526177; font-size:12px; }
+.description { border-radius:10px; padding:16px; background:#f3f5f8; color:#172b43; margin-top:2px; font-size:13px; }
+.description summary { cursor:pointer; font-weight:700; }
+.description p { margin-top:12px; white-space:pre-wrap; overflow-wrap:anywhere; line-height:1.7; color:#526177; }
+.platforms { display:flex; gap:10px; margin-bottom:15px; }
+.page button,.primary { min-height:40px; padding:9px 14px; border:1px solid #c9d3e0; border-radius:8px; color:inherit; background:#fff; font:inherit; font-size:13px; cursor:pointer; }
+.primary { display:inline-flex; background:#c55a17; border-color:#c55a17; color:#fff; font-weight:700; }
+.page button:disabled { opacity:.55; cursor:not-allowed; }
+.empty { min-height:380px; padding:40px 24px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:18px; text-align:center; background:#f3f5f8; }
+.empty h2 { font-size:clamp(22px,3vw,30px); font-weight:750; }
+.empty p { max-width:540px; color:#526177; }
+.symbol { width:64px; height:64px; display:grid; place-items:center; border-radius:50%; background:#fff0e6; color:#a94f17; }
+.error { background:#fff3e8; color:#92400e; padding:16px; border-radius:10px; margin-bottom:20px; font-size:13px; }
+.page :is(a,button,input,select,textarea,summary):focus-visible { outline:3px solid #a94f17; outline-offset:3px; }
+@media(max-width:600px) { .page { padding:14px 12px 40px; } .breadcrumb { gap:9px; margin-bottom:14px; } .empty { min-height:260px; padding:26px 16px; } .caption { padding:14px; } .audience { padding:0 14px 14px; } }

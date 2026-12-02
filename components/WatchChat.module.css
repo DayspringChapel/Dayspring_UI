@@ -1,0 +1,12 @@
+.chat { display:flex; flex-direction:column; max-height:820px; min-height:560px; padding:20px; border:1px solid #dce3ec; border-radius:14px; background:#fff; color:#172b43; min-width:0; }
+.chat > div:first-child { margin-bottom:12px; }
+.chat > p { font-size:11px; line-height:1.5; color:#526177; margin-bottom:8px; }
+.feed { overflow-y:auto; min-height:120px; flex:1; overscroll-behavior:contain; padding-right:4px; margin:6px 0 14px; }
+.chat form { flex-shrink:0; margin:0; padding-top:12px; border-top:1px solid #e2e8f0; }
+.chat form input,.chat form textarea { background:#fff; font-size:13px; padding:9px 10px; }
+.chat form textarea { height:68px; min-height:50px; }
+.chat form label { font-size:12px; }
+.chat form button[type=submit] { padding:9px 16px; min-height:40px; background:#c55a17; color:#fff; border-color:#c55a17; }
+.chat form [aria-label="Comment emojis"] { gap:4px; }
+.chat form [aria-label="Comment emojis"] button { padding:4px 8px !important; min-height:32px; }
+@media(max-width:900px) { .chat { max-height:760px; min-height:500px; padding:16px; } }

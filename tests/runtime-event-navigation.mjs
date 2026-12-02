@@ -20,10 +20,10 @@ try{
   assert.equal(await nav.getByRole('link',{name:'View event'}).getAttribute('href'),'/content/event/upcoming');
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
   if(!mobile){await link.focus();await page.keyboard.press('Escape');assert.equal(await nav.getByText('Thanksgiving service',{exact:true}).count(),0);}
-  events[0].eventDate=new Date(Date.now()+9*86400000).toISOString();await page.reload();
+  events[0].eventDate=new Date(Date.now()+16*86400000).toISOString();await page.reload();
   if(mobile)await page.getByRole('button',{name:'Open mobile menu'}).click();
   await page.waitForTimeout(600);assert.equal(await nav.getByRole('button',{name:'Upcoming event details'}).count(),0);
   await context.close();
  }
- console.log('PASS: published event red alert, desktop hover/keyboard dismissal, ticking countdown/date, mobile tap and no alert outside seven days.');
+ console.log('PASS: published event red alert, desktop hover/keyboard dismissal, ticking countdown/date, mobile tap and no alert outside fourteen days.');
 }finally{await browser.close();}

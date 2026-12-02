@@ -32,7 +32,7 @@ export default function Navbar({ upcomingEvent }) {
 
     return (
         <nav
-            className={`flex items-center justify-around bg-dark text-xs text-white transition-all duration-300 ${isScrolled ? 'fixed top-0 left-0 right-0 z-50 shadow-lg' : ''}`}
+            className={`flex items-center justify-around text-xs transition-all duration-300 ${pathname === '/live' ? 'bg-white text-gray-900 border-b border-gray-200' : 'bg-dark text-white'} ${isScrolled ? 'fixed top-0 left-0 right-0 z-50 shadow-lg' : ''}`}
             aria-label="Primary navigation"
         >
             <Link href="/" className="block" aria-label="DaySpring Chapel home">

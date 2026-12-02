@@ -1,5 +1,6 @@
 'use client';
 import ApprovalTracker from '@/components/admin/ApprovalTracker';
+import ContentApprovalControl from '@/components/admin/ContentApprovalControl';
 
 import { useState, useEffect, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -192,6 +193,10 @@ function MediaDetail() {
                 {/* Workflow timeline */}
                 <div className={styles.sideCol}>
                     <div className={styles.card}>
+                        <ContentApprovalControl content={content} onChanged={async () => {
+                            setContent(await apiClient.getMediaContentById(id));
+                            setHistory(await apiClient.getWorkflowHistory(id) || []);
+                        }} />
                         <ApprovalTracker content={content} history={history} />
                         <h2 className={styles.cardTitle}>Workflow Timeline</h2>
                         {history.length === 0 ? (

@@ -9,7 +9,7 @@ function snapshot(value) {
     return value;
 }
 
-export default function LiveCommunity({ videoId }) {
+export default function LiveCommunity({ videoId, live = true, children, actions, details }) {
     const [data, setData] = useState(null); const [error, setError] = useState(''); const [busy, setBusy] = useState(false);
     const mounted = useRef(false); const pending = useRef(null); const writing = useRef(false);
     const read = useCallback(async () => {
@@ -39,11 +39,12 @@ export default function LiveCommunity({ videoId }) {
         } catch (e) { if (mounted.current) setError(e.message || 'Your reaction could not be saved.'); }
         finally { writing.current = false; if (mounted.current) setBusy(false); }
     }
-    return <section className={styles.community} aria-label="Live community">
-        <div className={styles.reactionCard}><div className={styles.reactionHeader}><div><h2>Join the conversation</h2><p>Share a thought, an emoji or a reaction with everyone watching.</p></div></div>
-            <div className={styles.reactions} aria-label="Live reactions">{REACTIONS.map(([kind, emoji, label]) => <button type="button" key={kind} disabled={!data || busy} aria-pressed={!!data?.mine?.includes(kind)} onClick={() => react(kind)}><span aria-hidden="true">{emoji}</span><span>{label}</span><strong>{data ? data.counts[kind] || 0 : '—'}</strong></button>)}</div>
-            {error && <div className={styles.error} role="alert">{error} <button type="button" disabled={busy} onClick={read}>Refresh reactions</button></div>}
-        </div>
-        <div className={styles.comments}>{data || error ? <CommentsPanel key={videoId} videoId={videoId} live /> : <p>Loading the conversation…</p>}</div>
+    const reactions = <div className={styles.reactionCard}>
+        <div className={styles.reactions} aria-label="Video reactions">{REACTIONS.map(([kind, emoji, label]) => <button type="button" key={kind} disabled={!data || busy} aria-label={label} aria-pressed={!!data?.mine?.includes(kind)} onClick={() => react(kind)}><span aria-hidden="true">{emoji}</span><span>{label}</span><strong>{data ? data.counts[kind] || 0 : '—'}</strong></button>)}{actions}</div>
+        {error && <div className={styles.error} role="alert">{error} <button type="button" disabled={busy} onClick={read}>Refresh reactions</button></div>}
+    </div>;
+    return <section className={styles.watchGrid} aria-label="Watch and conversation">
+        <div className={styles.main}>{children}{reactions}{details}</div>
+        <aside className={styles.comments}><CommentsPanel key={videoId} videoId={videoId} live={live} compact /></aside>
     </section>;
 }

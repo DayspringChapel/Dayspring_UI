@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { useEffect, useId, useState } from 'react';
-import { eventCountdown } from '@/lib/upcomingEvents';
+import { eventCountdown, eventStart } from '@/lib/upcomingEvents';
 import styles from './EventsNavLink.module.css';
 
 export default function EventsNavLink({ event, current, onNavigate, mobile = false }) {
@@ -22,11 +22,11 @@ export default function EventsNavLink({ event, current, onNavigate, mobile = fal
             {event && <button type="button" className={styles.toggle} aria-label="Upcoming event details" aria-expanded={open} aria-controls={id} onClick={() => setOpen(value => !value)}>ⓘ</button>}
         </div>
         {event && open && <div id={id} className={styles.preview}>
-            <p className={styles.eyebrow}>Coming up this week</p>
+            <p className={styles.eyebrow}>Nearest upcoming event</p>
             <strong>{event.heading || event.title || 'Upcoming event'}</strong>
             <time dateTime={date}>{label} WAT</time>
             {event.description && <p className={styles.description}>{event.description}</p>}
-            <p className={styles.countdown} aria-label="Event countdown">Starts in {now ? eventCountdown(date, now) : '…'}</p>
+            <p className={styles.countdown} aria-label="Event countdown">{now && now >= eventStart(event) ? 'Event day — see event details' : `Starts in ${now ? eventCountdown(date, now) : '…'}`}</p>
             <Link href={event.id ? `/content/event/${event.id}` : '/events'} onClick={onNavigate}>View event <span aria-hidden="true">→</span></Link>
         </div>}
     </div>;

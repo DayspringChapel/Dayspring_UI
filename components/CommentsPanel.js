@@ -2,6 +2,9 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import apiClient from '@/lib/apiClient';
+import CommentMonthGroups from '@/components/CommentMonthGroups';
+import { newestCommentsFirst } from '@/lib/commentMonths';
+import chatStyles from './WatchChat.module.css';
 
 const MAX_NAME = 50;
 const MAX_TEXT = 500;
@@ -10,6 +13,7 @@ const POLL_MS = 20000;
 const NAME_KEY = 'dayspring_comment_name';
 
 function timeAgo(iso) {
+    if (!Number.isFinite(Date.parse(iso || ''))) return 'Date unavailable';
     const seconds = Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 1000));
     if (seconds < 45) return 'just now';
     const minutes = Math.round(seconds / 60);
@@ -18,7 +22,7 @@ function timeAgo(iso) {
     if (hours < 24) return `${hours} hr${hours === 1 ? '' : 's'} ago`;
     const days = Math.round(hours / 24);
     if (days < 30) return `${days} day${days === 1 ? '' : 's'} ago`;
-    return new Date(iso).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+    return new Date(iso).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'Africa/Lagos' });
 }
 
 function Avatar({ comment }) {
@@ -39,7 +43,7 @@ function Avatar({ comment }) {
  * One comment feed for a YouTube video: comments written here and comments made on YouTube,
  * newest first. Website comments can be posted without an account; the team moderates them.
  */
-export default function CommentsPanel({ videoId, live = false }) {
+export default function CommentsPanel({ videoId, live = false, compact = false }) {
     const [comments, setComments] = useState([]);
     const [loading, setLoading] = useState(true);
     const [loadError, setLoadError] = useState(false);
@@ -120,7 +124,7 @@ export default function CommentsPanel({ videoId, live = false }) {
         }
     }
 
-    const shown = comments.slice(0, visibleCount);
+    const shown = newestCommentsFirst(comments).slice(0, visibleCount);
     function addEmoji(emoji) {
         const start = textInput.current?.selectionStart ?? text.length;
         const end = textInput.current?.selectionEnd ?? text.length;
@@ -132,22 +136,8 @@ export default function CommentsPanel({ videoId, live = false }) {
     const inputClass = (hasError) =>
         `w-full px-4 py-2.5 border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary text-black placeholder-gray-500 ${hasError ? 'border-red-500' : 'border-gray-300'}`;
 
-    return (
-        <section className="bg-white rounded-2xl shadow-sm p-5 md:p-7" aria-labelledby="comments-heading">
-            <div className="flex items-center justify-between gap-3 mb-5">
-                <h2 id="comments-heading" className="text-lg font-black text-gray-900">
-                    {live ? 'Live chat' : 'Comments'}{!loading && comments.length > 0 ? ` (${comments.length})` : ''}
-                </h2>
-                <a href={`https://www.youtube.com/watch?v=${videoId}`} target="_blank" rel="noopener noreferrer"
-                    className="text-sm font-semibold text-primary hover:underline">
-                    Open on YouTube ↗
-                </a>
-            </div>
-
-            {live && <p className="text-sm text-gray-600 mb-4">Messages are public and moderated. By posting, you agree that Dayspring may share your message in YouTube live chat through the church account, with your display name in the message.</p>}
-            {live && anonymousName && !name.trim() && <p className="text-sm text-gray-600 mb-3">You are {anonymousName} for this broadcast.</p>}
-            {live && ['Unavailable', 'Uncertain'].includes(sharingState) && <p role="status" className="text-sm text-amber-700 mb-3">{sharingState === 'Uncertain' ? 'Your comment is saved here, but its delivery to YouTube could not be confirmed.' : 'Live chat sharing is temporarily unavailable. Comments are still saved here.'}</p>}
-            <form onSubmit={handleSubmit} noValidate className="space-y-3 mb-6">
+    const commentForm = (
+<form onSubmit={handleSubmit} noValidate className="space-y-3 mb-6">
                 <div>
                     <label htmlFor="comment-name" className="block text-sm font-semibold text-gray-700 mb-1">Your name (optional)</label>
                     <input id="comment-name" type="text" value={name} maxLength={MAX_NAME}
@@ -179,7 +169,25 @@ export default function CommentsPanel({ videoId, live = false }) {
                     {posting ? 'Posting…' : 'Post comment'}
                 </button>
             </form>
+    );
+    return (
+        <section className={compact ? chatStyles.chat : "bg-white rounded-2xl shadow-sm p-5 md:p-7"} aria-labelledby="comments-heading">
+            <div className="flex items-center justify-between gap-3 mb-5">
+                <h2 id="comments-heading" className="text-lg font-black text-gray-900">
+                    {live ? 'Live chat' : 'Comments'}{!loading && comments.length > 0 ? ` (${comments.length})` : ''}
+                </h2>
+                {!compact && <a href={`https://www.youtube.com/watch?v=${videoId}`} target="_blank" rel="noopener noreferrer"
+                    className="text-sm font-semibold text-primary hover:underline">
+                    Open on YouTube ↗
+                </a>}
+            </div>
 
+            {live && <p className="text-sm text-gray-600 mb-4">Messages are public and moderated. By posting, you agree that Dayspring may share your message in YouTube live chat through the church account, with your display name in the message.</p>}
+            {live && anonymousName && !name.trim() && <p className="text-sm text-gray-600 mb-3">You are {anonymousName} for this broadcast.</p>}
+            {live && ['Unavailable', 'Uncertain'].includes(sharingState) && <p role="status" className="text-sm text-amber-700 mb-3">{sharingState === 'Uncertain' ? 'Your comment is saved here, but its delivery to YouTube could not be confirmed.' : 'Live chat sharing is temporarily unavailable. Comments are still saved here.'}</p>}
+            {!compact && commentForm}
+
+            <div className={compact ? chatStyles.feed : undefined}>
             {loading ? (
                 <p className="text-sm text-gray-500">Loading comments…</p>
             ) : loadError && comments.length === 0 ? (
@@ -190,15 +198,14 @@ export default function CommentsPanel({ videoId, live = false }) {
             ) : comments.length === 0 ? (
                 <p className="text-sm text-gray-500">No comments yet. Be the first to share a thought.</p>
             ) : (
-                <ul className="space-y-5">
-                    {shown.map((c) => (
+                <CommentMonthGroups comments={shown} list listClassName="space-y-5" renderComment={(c) => (
                         <li key={c.id} className="flex gap-3">
                             <Avatar comment={c} />
                             <div className="min-w-0 flex-1">
                                 <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
                                     <span className="font-bold text-gray-900 text-sm">{c.authorName}</span>
                                     <span className="text-xs text-gray-400">{timeAgo(c.postedAt)}</span>
-                                    {!live && <span className="text-[0.65rem] font-bold uppercase tracking-wide rounded-full px-2 py-0.5"
+                                    {!live && !compact && <span className="text-[0.65rem] font-bold uppercase tracking-wide rounded-full px-2 py-0.5"
                                         style={c.source === 'YouTube'
                                             ? { background: '#fee2e2', color: '#b91c1c' }
                                             : { background: '#fff1e6', color: '#c2570c' }}>
@@ -208,16 +215,17 @@ export default function CommentsPanel({ videoId, live = false }) {
                                 <p className="text-sm text-gray-700 mt-1 whitespace-pre-wrap break-words">{c.text}</p>
                             </div>
                         </li>
-                    ))}
-                </ul>
+                    )} />
             )}
 
+            </div>
             {comments.length > visibleCount && (
                 <button type="button" onClick={() => setVisibleCount((n) => n + PAGE_SIZE)}
                     className="mt-5 text-sm font-semibold text-primary hover:underline">
                     Show more comments
                 </button>
             )}
+            {compact && commentForm}
         </section>
     );
 }
