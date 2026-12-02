@@ -566,7 +566,7 @@ Persistent ASP.NET Data Protection key warnings deserve a deployment decision wh
 
 ### Invalid request origin at login or save
 
-Confirm the exact browser hostname and HTTPS scheme. `APP_ORIGIN` must be an origin such as `https://www.dayspring-vlbc.org`, without an `/admin/login` path. Add another legitimate origin explicitly in `APP_ORIGINS` if it is genuinely needed. Redeploy after changing environment values. Do not disable origin checking or trust arbitrary forwarded-host headers.
+Confirm the exact browser hostname and HTTPS scheme. `APP_ORIGIN` must be an origin such as `https://www.dayspring-vlbc.org`, without an `/admin/login` path. On Vercel, the current deployment and branch URLs from server-provided `VERCEL_URL` and `VERCEL_BRANCH_URL` are also accepted, including when `APP_ORIGIN` is configured. Keep Vercel's automatic system environment variables enabled. Other custom domains must be added explicitly in `APP_ORIGINS`. Redeploy after changing environment values. Do not disable origin checking or trust arbitrary forwarded-host headers.
 
 ### Too Many Requests
 

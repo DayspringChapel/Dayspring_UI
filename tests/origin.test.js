@@ -29,3 +29,19 @@ test('production without an explicit or platform-supplied origin fails closed', 
     process.env.APP_ORIGIN = 'https://dayspring-ui.vercel.app/admin/login';
     assert.equal(isTrustedOrigin(request('https://dayspring-ui.vercel.app')), false);
 });
+
+test('configured production origin also permits the exact current Vercel deployment and branch', () => {
+    clean(); process.env.VERCEL = '1'; process.env.APP_ORIGIN = 'https://www.dayspring-vlbc.org';
+    process.env.VERCEL_URL = 'dayspring-fx7qqm504-day-spring-tech-team.vercel.app';
+    process.env.VERCEL_BRANCH_URL = 'dayspring-ui-git-master-day-spring-tech-team.vercel.app';
+    for (const host of [process.env.VERCEL_URL, process.env.VERCEL_BRANCH_URL]) {
+        const origin = `https://${host}`;
+        assert.equal(isTrustedOrigin(request(origin)), true);
+        assert.equal(isTrustedOrigin(request(origin, { 'sec-fetch-site': 'cross-site' })), false);
+        for (const invalid of [`http://${host}`, `${origin}:444`, `${origin}.evil.test`]) assert.equal(isTrustedOrigin(request(invalid)), false);
+    }
+    assert.equal(isTrustedOrigin(request('https://www.dayspring-vlbc.org')), true);
+    assert.equal(isTrustedOrigin(request('https://another-project.vercel.app', { host: 'another-project.vercel.app', 'x-forwarded-host': 'another-project.vercel.app' })), false);
+    delete process.env.VERCEL;
+    assert.equal(isTrustedOrigin(request(`https://${process.env.VERCEL_URL}`)), false);
+});
