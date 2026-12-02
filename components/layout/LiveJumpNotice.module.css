@@ -1,0 +1,6 @@
+.notice { position:sticky; top:51px; z-index:35; display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:10px 22px; padding:10px 16px; background:#fff3f5; color:#8f172a; border-bottom:1px solid #ebbdc5; font-size:13px; }
+.dot { display:inline-block; width:8px; height:8px; margin-right:8px; border-radius:50%; background:#b42335; }
+.notice .button { display:inline-flex; align-items:center; gap:12px; min-height:44px; padding:10px 18px; border-radius:8px; background:#a61e32; color:#fff; font-weight:750; text-decoration:none; }
+.notice .button:hover { background:#861426; }
+.button:focus-visible { outline:3px solid #172b43; outline-offset:3px; }
+@media(max-width:600px) { .notice { justify-content:space-between; padding:8px 12px; gap:8px; font-size:12px; } .message { display:none; } .notice .button { padding:10px 14px; } }

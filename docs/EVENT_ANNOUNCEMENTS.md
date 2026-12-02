@@ -1,11 +1,13 @@
 # Upcoming event announcements
 
-The public website shows a warm amber announcement strip when a published, unarchived event is within 14 days of its start time. It remains eligible until midnight after the event day in Africa/Lagos (WAT). The normal event publishing/approval flow is unchanged; drafts and pending events are not advertised.
+The public website shows a deep-red banner with white text when a published, unarchived event is within 14 days of its start time. It remains eligible until midnight after the event day in Africa/Lagos (WAT). The normal event publishing/approval flow is unchanged; drafts and pending events are not advertised.
 
-All eligible events appear nearest-first, with a title, short description, date/time and a link to the existing website event page. The Events navigation alert uses the same nearest event, including the mobile tap preview, and keeps the countdown until its start. After the start time it shows an event-day notice rather than an inaccurate countdown.
+Only one event is rendered at a time as a single continuous sentence: title, short description, date, time and website event link. It enters from outside the right edge, moves left, and fully exits before the next nearest event enters. With one eligible event, that same event begins a fresh pass from the right. There are no duplicate ticker copies, columns or segmented event blocks.
 
-The ticker has a Pause/Resume control, pauses on desktop hover, supports keyboard navigation as a stable scrollable list, and respects reduced-motion preferences. Visual copies for seamless movement are hidden from assistive technology and do not trigger extra prefetches. Events are fetched through the existing public event API, shared with the navigation alert, and eligibility is checked periodically and when the page regains focus.
+The Events navigation alert continues to show the nearest event in its hover/mobile preview, independently of which event is currently passing through the banner. Its countdown changes to an event-day notice after the start time.
 
-The public event feed uses church-calendar midnight while retaining its two-month published-flyer window. This prevents first-hour local events from disappearing early. No database migration, stored-data update or social configuration change is required for this feature.
+Pause/Resume and desktop hover can stop the moving text. Keyboard focus makes the current sentence still and horizontally scrollable. Reduced-motion preferences disable automatic movement and offer a Next event button to browse multiple announcements manually. Links do not prefetch extra event pages. Eligibility and the existing shared event fetch remain unchanged.
 
-Checks include 14-day and end-of-day boundaries, month/year transitions, published-only filtering, nearest-first order, date/time display from another timezone, pause/resume, reduced motion, hover/tap behavior and mobile overflow. Existing live-page, comments, event navigation and video-organization acceptance checks are also run.
+The public event feed uses church-calendar midnight while retaining its two-month published-flyer window. No database migration, stored-data update or social configuration change is required for this feature.
+
+Checks cover a complete right-to-left exit before rotation, one visible event, single-event repetition, nearest-first order, one text baseline, red/white colours, pause/resume, reduced motion, hover/mobile details, church-midnight expiry and mobile overflow.

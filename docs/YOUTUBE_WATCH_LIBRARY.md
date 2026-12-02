@@ -6,6 +6,7 @@ The public watch page is `/live`. It uses a large player, service metadata, reac
 
 - The current live service is the default player when available. A new broadcast arriving while a visitor watches an older recording automatically takes priority.
 - Visitors can choose any previous recording without leaving the page and use **Back to live** to return to an active service.
+- Public pages with a recording player also show a sticky red **Watch live now** website button while a service is live. It covers library/sermon players, event videos, uploaded video players and archive watch links. It ignores decorative autoplay videos and does not appear on the current live player. Choosing the button opens `/live` and stops the old page/player.
 - A recording can be opened and shared directly as `/live?v=YOUTUBE_VIDEO_ID`; the share action always uses `https://www.dayspring-vlbc.org`, never a YouTube watch link.
 - Recorded views are not counted as live website viewers. Existing live viewer telemetry, privacy preferences and broadcast controls remain in use.
 - A single conversation panel loads website and YouTube comments for the selected recording. Live broadcasts use the existing live-chat bridge. Monthly comment groups are retained. Provider-disabled comments, moderation, embedding restrictions and API availability still apply.
