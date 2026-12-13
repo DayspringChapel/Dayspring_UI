@@ -34,6 +34,11 @@ try{
   await page.goto(origin+'/live',{waitUntil:'domcontentloaded'});
   const banner=page.getByRole('region',{name:'Upcoming events',exact:true});await banner.locator('[data-ready="true"]').waitFor();
   assert.equal(await banner.getByRole('link').count(),1);assert.equal(await banner.getByRole('link').getAttribute('href'),'/content/event/Near');
+  const initialTop=await banner.evaluate(el=>el.getBoundingClientRect().top);
+  await page.evaluate(()=>{const spacer=document.createElement('div');spacer.id='scroll-check';spacer.style.height='2000px';document.querySelector('main').append(spacer);window.scrollTo(0,600);});
+  await page.waitForTimeout(200);
+  assert.ok(Math.abs(await banner.evaluate(el=>el.getBoundingClientRect().top)-initialTop)<1,'Banner must remain fixed below navigation during page scrolling');
+  await page.evaluate(()=>{window.scrollTo(0,0);document.getElementById('scroll-check').remove();});
   assert.equal(await banner.evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(166, 30, 50)');
   assert.equal(await banner.getByRole('link').evaluate(el=>getComputedStyle(el).color),'rgb(255, 255, 255)');
   const inline=await banner.getByRole('link').evaluate(el=>[...el.children].map(x=>x.getBoundingClientRect().top));assert.ok(Math.max(...inline)-Math.min(...inline)<2,'Title, description, date and time must be one row');

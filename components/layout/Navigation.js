@@ -7,6 +7,7 @@ import MobileNav from './MobileNav';
 import HamburgerButton from './HamburgerButton';
 import { useUpcomingEvents } from '@/lib/useUpcomingEvent';
 import EventAnnouncementBanner from './EventAnnouncementBanner';
+import LiveJumpNotice from './LiveJumpNotice';
 
 export default function Navigation() {
     const [isMobileNavOpen, setIsMobileNavOpen] = useState(false);
@@ -18,7 +19,7 @@ export default function Navigation() {
     const closeMobileNav = () => setIsMobileNavOpen(false);
 
     return (
-        <>
+        <header className="sticky top-0 z-50">
             <div className="relative">
                 <Navbar upcomingEvent={upcomingEvent} />
                 <div className="absolute top-2 right-4 md:hidden">
@@ -26,7 +27,8 @@ export default function Navigation() {
                 </div>
             </div>
             <EventAnnouncementBanner events={upcomingEvents} />
+            <LiveJumpNotice />
             <MobileNav isOpen={isMobileNavOpen} onClose={closeMobileNav} upcomingEvent={upcomingEvent} />
-        </>
+        </header>
     );
 }

@@ -9,16 +9,9 @@ export default function GalleryPreviewSection() {
     const [images, setImages] = useState([]);
 
     useEffect(() => {
-        apiClient.getAlbums()
-            .then((albums) => {
-                const latestImages = (Array.isArray(albums) ? albums : [])
-                    .flatMap((album) => (album.images || []).map((image) => ({
-                        ...image,
-                        albumTitle: album.title,
-                    })))
-                    .filter((image) => image.url)
-                    .slice(0, 3);
-                setImages(latestImages);
+        apiClient.request('/api/v1/photo-library?pageSize=3')
+            .then((data) => {
+                setImages((data.items || []).map(image=>({...image,albumTitle:image.title||image.album})));
             })
             .catch(() => setImages([]));
     }, []);

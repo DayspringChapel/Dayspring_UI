@@ -9,14 +9,14 @@ const archive={videoId:'lmnopqrstuv',title:'Sunday service recording',descriptio
 const short={...archive,videoId:'wxyz0123456',title:'A moment of encouragement',duration:42,folder:'Shorts'};
 try{
  for(const width of [390,1280]){
-  const context=await browser.newContext({viewport:{width,height:950},reducedMotion:'reduce',colorScheme:'dark'});let live=false,fail=false,restricted=false;const readVideos=[],heartbeats=[],catalogReads=[];
+  const context=await browser.newContext({viewport:{width,height:950},reducedMotion:'reduce',colorScheme:'dark'});let live=false,fail=false,restricted=false,serviceTitle='Sunday service — A message of hope',liveId='abcdefghijk',automatic=true;const readVideos=[],heartbeats=[],catalogReads=[];
   await context.addInitScript(()=>{const get=Storage.prototype.getItem;Storage.prototype.getItem=function(key){return key.startsWith('dayspring_tour_seen_')?'1':get.call(this,key);};Object.defineProperty(navigator,'share',{configurable:true,value:undefined});Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async value=>{window.__copied=value;}}});});
   await context.route('**/*',route=>{
    const url=new URL(route.request().url()),json=value=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(value)});
    if(url.hostname==='www.youtube.com'&&url.pathname.startsWith('/embed/'))return route.fulfill({status:200,contentType:'text/html',body:'<body style="margin:0;background:#172b43;color:white;display:grid;place-items:center;height:100vh;font:22px Arial">Local test service player</body>'});
    if(url.origin!==origin)return route.abort();
    if(url.pathname==='/api/auth/session')return json({id:'staff',userName:'Staff',role:'superAdmin',legacyChurch:true,permissions:['CanUploadContent','CanViewMediaData','CanReviewContent','CanSubmitContent']});
-   if(url.pathname==='/api/livestream')return fail?route.fulfill({status:503}):json({youTube:{active:live,embedAllowed:!restricted,url:'https://youtu.be/abcdefghijk',description:'Join our Sunday service'}});
+   if(url.pathname==='/api/livestream')return fail?route.fulfill({status:503}):json({youTubeAutoDetect:automatic,youTube:{active:live,embedAllowed:!restricted,url:`https://youtu.be/${liveId}`,description:serviceTitle}});
    if(url.pathname.endsWith('/video-library/lmnopqrstuv'))return json(archive);
    if(url.pathname.endsWith('/video-library')){catalogReads.push(url.search);const folder=url.searchParams.get('folder');const items=[archive,short].filter(x=>!folder||x.folder===folder||x.folder.startsWith(folder+'/'));return json({items,total:items.length,folders:[archive.folder,'Services/Wednesday Services','Shorts'],months:['2026-11']});}
    if(url.pathname.startsWith('/api/live-analytics/')){if(url.pathname.endsWith('/heartbeat'))heartbeats.push(route.request().postDataJSON());return json({watching:12,views:40,playbackMeasured:true});}
@@ -34,6 +34,11 @@ try{
   live=true;await page.evaluate(()=>window.dispatchEvent(new Event('focus')));await page.getByTitle('YouTube Live Stream',{exact:true}).waitFor();assert.equal(new URL(page.url()).searchParams.has('v'),false);
   await page.getByRole('link',{name:/Sunday service recording/}).click();await page.getByTitle(archive.title,{exact:true}).waitFor();await page.getByRole('button',{name:'● Back to live',exact:true}).click();await page.getByTitle('YouTube Live Stream',{exact:true}).waitFor();
   await page.getByRole('button',{name:'Share livestream',exact:true}).click();await page.getByText('Website link shared or copied.',{exact:true}).waitFor();assert.equal(await page.evaluate(()=>window.__copied),'https://www.dayspring-vlbc.org/live');
+  await page.getByRole('heading',{name:serviceTitle,exact:true}).waitFor();
+  serviceTitle='Sunday service — Updated YouTube title';await page.evaluate(()=>window.dispatchEvent(new Event('focus')));await page.getByRole('heading',{name:serviceTitle,exact:true}).waitFor();
+  serviceTitle='Wednesday service — Prayer and praise';liveId='zyxwvutsrqp';await page.evaluate(()=>window.dispatchEvent(new Event('focus')));await page.getByRole('heading',{name:serviceTitle,exact:true}).waitFor();assert.match(await page.getByTitle('YouTube Live Stream',{exact:true}).getAttribute('src'),/zyxwvutsrqp/);
+  automatic=false;await page.evaluate(()=>window.dispatchEvent(new Event('focus')));await page.getByRole('heading',{name:'Live service | Dayspring Chapel',exact:true}).waitFor();
+  automatic=true;serviceTitle='';await page.evaluate(()=>window.dispatchEvent(new Event('focus')));await page.waitForTimeout(300);assert.equal(await page.getByRole('heading',{name:'Live service | Dayspring Chapel',exact:true}).count(),1);
   await page.getByRole('button',{name:'Shorts',exact:true}).click();try{await page.getByRole('link',{name:/A moment of encouragement/}).waitFor({timeout:20000});}catch(error){console.log({width,catalogReads,errors,archive:await page.getByRole('region',{name:'Previous videos'}).innerText()});throw error;}
   await page.getByRole('button',{name:'Services',exact:true}).click();await page.getByLabel('Video category').selectOption('Services/Sunday Sermon');await page.getByLabel('Recording month').selectOption('2026-11');
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
