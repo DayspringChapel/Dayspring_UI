@@ -3,6 +3,7 @@ import { useEffect, useRef } from 'react';
 import useLiveAudience from '@/lib/useLiveAudience';
 import { loadYouTubePlayerApi } from '@/lib/youtubePlayerApi';
 import styles from './LiveWatch.module.css';
+import VideoPlayerFrame from '@/components/VideoPlayerFrame';
 function PlayerFrame({embed,title,platform,onState,onError}) {
     const host=useRef(null);const handlers=useRef({onState,onError});
     useEffect(()=>{handlers.current={onState,onError};},[onState,onError]);
@@ -13,7 +14,7 @@ function PlayerFrame({embed,title,platform,onState,onError}) {
         if(platform==='youtube')loadYouTubePlayerApi().then(YT=>{if(active)player=new YT.Player(frame,{events:{onReady:event=>{if(active)handlers.current.onState(event.target.getPlayerState());},onStateChange:event=>{if(active)handlers.current.onState(event.data);},onError:()=>{if(active)handlers.current.onError();}}});}).catch(()=>{ /* The iframe remains playable even if statistics are blocked. */ });
         return()=>{active=false;try{player?.destroy();}catch{}container.replaceChildren();};
     },[embed,title,platform]);
-    return <div className={styles.player}><div ref={host} /></div>;
+    return <VideoPlayerFrame title={title} className={styles.player}><div ref={host} /></VideoPlayerFrame>;
 }
 export default function LivePlayer({stream,embed,recording=false,title}) {
     const audience=useLiveAudience(stream,!recording);const counts=audience.counts;

@@ -3,6 +3,7 @@ import Image from '@/components/PublicImage';
 import Link from 'next/link';
 import { fetchSermonByIdServer } from '@/lib/serverApi';
 import SermonPlayer from '@/components/SermonPlayer';
+import VideoPlayerFrame from '@/components/VideoPlayerFrame';
 import NewsletterSection from '@/components/sections/NewsletterSection';
 import CommentsPanel from '@/components/CommentsPanel';
 import { extractYouTubeId } from '@/lib/youtube';
@@ -93,7 +94,7 @@ export default async function SermonDetailPage({ params }) {
 
                 {/* ── Player ──────────────────────────────────────────── */}
                 {sermon.sermonType === 2 && extractYouTubeId(sermon.youtubeUrl) ? (
-                    <div className="rounded-2xl overflow-hidden shadow-sm bg-white" style={{ aspectRatio: '16 / 9' }}>
+                    <VideoPlayerFrame title={sermon.title} className="rounded-2xl overflow-hidden shadow-sm bg-white">
                         <iframe
                             src={`https://www.youtube-nocookie.com/embed/${extractYouTubeId(sermon.youtubeUrl)}?modestbranding=1&rel=0`}
                             title={sermon.title}
@@ -101,7 +102,7 @@ export default async function SermonDetailPage({ params }) {
                             allow="accelerometer; encrypted-media; gyroscope; picture-in-picture"
                             allowFullScreen
                         />
-                    </div>
+                    </VideoPlayerFrame>
                 ) : (
                     <SermonPlayer audioUrl={sermon.audioLink} title={sermon.title} />
                 )}

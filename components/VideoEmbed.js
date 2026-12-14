@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { extractYouTubeId } from '@/lib/youtube';
 import Image from '@/components/PublicImage';
 import { deliveryVideo, videoPoster } from '@/lib/mediaDelivery';
+import VideoPlayerFrame from './VideoPlayerFrame';
 
 const YOUTUBE_RATIO = 16 / 9;
 
@@ -77,8 +78,9 @@ export default function VideoEmbed({ youtubeUrl, videoUrl, title = 'Video', clas
         }
 
         return (
-            <div
-                ref={containerRef}
+            <VideoPlayerFrame
+                key={youtubeId}
+                containerRef={containerRef} title={title} enabled={!autoplay} ready={near&&activated}
                 className={className}
                 style={{ ...fillStyle, overflow: 'hidden', background: '#000', ...style }}
             >
@@ -92,13 +94,13 @@ export default function VideoEmbed({ youtubeUrl, videoUrl, title = 'Video', clas
                     {near&&<Image src={`https://i.ytimg.com/vi/${youtubeId}/hqdefault.jpg`} alt="" fill sizes="(max-width: 767px) 100vw, 50vw" className="object-cover"/>}
                     <span style={{position:'relative',display:'inline-grid',placeItems:'center',width:64,height:64,borderRadius:'50%',background:'#0009',fontSize:28}}>▶</span>
                 </button>}
-            </div>
+            </VideoPlayerFrame>
         );
     }
 
     if (videoUrl) {
         return (
-            <div ref={containerRef} className={className} style={{...fillStyle,overflow:'hidden',background:'#000',...style}}><video
+            <VideoPlayerFrame key={videoUrl} containerRef={containerRef} title={title} enabled={!autoplay} ready={near} className={className} style={{...fillStyle,overflow:'hidden',background:'#000',...style}}><video
                 src={near?(failedSource===videoUrl?videoUrl:deliveryVideo(videoUrl)):undefined}
                 onError={()=>setFailedSource(videoUrl)}
                 poster={near?videoPoster(videoUrl):undefined}
@@ -112,7 +114,7 @@ export default function VideoEmbed({ youtubeUrl, videoUrl, title = 'Video', clas
                 style={fill
                     ? { ...fillStyle, objectFit: 'cover', background: '#000', ...style }
                     : { width: '100%', display: 'block', objectFit: 'cover', background: '#000', ...style }}
-            /></div>
+            /></VideoPlayerFrame>
         );
     }
 

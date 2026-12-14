@@ -1,0 +1,12 @@
+.frame { min-width:0; background:#000; }
+.controls { position:absolute; top:8px; right:8px; z-index:4; display:flex; gap:6px; flex-wrap:wrap; justify-content:flex-end; max-width:calc(100% - 16px); }
+.frame .controls button { min-height:44px; padding:8px 10px; border:1px solid #ffffff70; border-radius:8px; background:#111c2eed; color:#fff; font-size:12px; font-weight:700; line-height:1.2; cursor:pointer; box-shadow:0 2px 8px #0003; }
+.controls button:disabled { opacity:.6; cursor:not-allowed; }
+.controls button:focus-visible { outline:3px solid #ffb16c; outline-offset:2px; }
+.floating { position:fixed !important; inset:auto max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) auto !important; width:min(380px,calc(100vw - 24px),calc((100dvh - 80px)*16/9)) !important; height:auto !important; margin:0 !important; padding:0 !important; aspect-ratio:16/9 !important; z-index:1000; border:1px solid #53627a; border-radius:10px; overflow:hidden; box-shadow:0 8px 32px #0007; }
+.floating video { width:100% !important; height:100% !important; object-fit:contain !important; }
+.floating iframe { width:100% !important; height:100% !important; transform:none !important; inset:0 !important; }
+.floating .controls { top:4px; right:4px; }
+.floating .controls button { font-size:11px; padding:7px; }
+.error { position:absolute; bottom:46px; left:8px; right:8px; z-index:5; padding:10px; color:#fff; background:#172b43ed; font-size:12px; border-radius:8px; }
+@media(max-width:440px) { .frame .controls button { padding:7px 8px; font-size:11px; } }

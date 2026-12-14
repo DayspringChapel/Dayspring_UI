@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useState, useEffect, useCallback } from 'react';
 import apiClient from '@/lib/apiClient';
 import SermonPlayer from '@/components/SermonPlayer';
+import VideoPlayerFrame from '@/components/VideoPlayerFrame';
 import { extractYouTubeId } from '@/lib/youtube';
 import { newestSermonsFirst, sermonDateLabel } from '@/lib/sermons';
 
@@ -69,7 +70,7 @@ export default function SermonSection({ limit = null }) {
                                         {playable ? <button type="button" aria-expanded={expanded} aria-controls={`sermon-player-${id}`} onClick={() => setExpandedId(expanded ? null : id)} className="mt-5 inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-3 text-sm font-semibold text-white hover:bg-primary-dark transition-colors"><span aria-hidden="true">{expanded ? '−' : '▶'}</span>{expanded ? 'Close player' : video ? 'Watch message' : 'Listen to message'}<span className="sr-only">: {sermon.title}</span></button> : <p className="mt-5 text-sm text-gray-600">Recording coming soon</p>}
                                     </div>
                                     {expanded && <div id={`sermon-player-${id}`} className="border-t border-gray-200">
-                                        {youtubeId ? <div className="aspect-video"><iframe src={`https://www.youtube-nocookie.com/embed/${youtubeId}?rel=0`} title={sermon.title} className="w-full h-full" referrerPolicy="strict-origin-when-cross-origin" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowFullScreen /></div> : <SermonPlayer audioUrl={sermon.audioLink} title={sermon.title} />}
+                                        {youtubeId ? <VideoPlayerFrame title={sermon.title}><iframe src={`https://www.youtube-nocookie.com/embed/${youtubeId}?rel=0`} title={sermon.title} className="w-full h-full" referrerPolicy="strict-origin-when-cross-origin" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowFullScreen /></VideoPlayerFrame> : <SermonPlayer audioUrl={sermon.audioLink} title={sermon.title} />}
                                     </div>}
                                 </article>
                             );
