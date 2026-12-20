@@ -2,7 +2,10 @@
 
 import { useState, useEffect, useRef } from 'react';
 import apiClient from '@/lib/apiClient';
+import Image from 'next/image';
+import { cloudinaryImage } from '@/lib/mediaDelivery';
 import styles from './Panel.module.css';
+import imageStyles from './AlbumImages.module.css';
 import AdminToast, { useToast } from '../AdminToast';
 import AdminConfirm, { useConfirm } from '../AdminConfirm';
 
@@ -16,6 +19,11 @@ export default function AlbumsPanel() {
     const uploadLock = useRef(false);
     const [createdAlbumId, setCreatedAlbumId] = useState(null);
     const [retryBatch, setRetryBatch] = useState(null);
+    const imageWorkspace = useRef(null);
+    const [activeAlbumId, setActiveAlbumId] = useState(null);
+    const [selectedImageIds, setSelectedImageIds] = useState([]);
+    const canDeleteImages = apiClient.hasPermission('CanManageImage') && apiClient.hasPermission('CanViewMediaData');
+    const activeAlbum = albums.find(album => album.id === activeAlbumId);
     const [showModal, setShowModal] = useState(false);
     const [formData, setFormData] = useState({
         albumName: '',
@@ -29,6 +37,7 @@ export default function AlbumsPanel() {
     const { dialog, confirm, closeDialog }  = useConfirm();
 
     useEffect(() => { loadAlbums(); }, []);
+    useEffect(() => { imageWorkspace.current?.scrollIntoView({ block: 'start', behavior: 'instant' }); }, [activeAlbumId]);
 
     async function loadAlbums() {
         try {
@@ -103,6 +112,39 @@ export default function AlbumsPanel() {
         } catch (error) {
             console.error('Failed to delete album:', error);
             notify('error', error.message || 'Failed to delete album. Please try again.');
+        }
+    };
+
+    const handleDeleteImages = async (ids) => {
+        if (uploadLock.current || !canDeleteImages || !ids.length) return;
+        uploadLock.current = true;
+        setSaving(true);
+        try {
+            const yes = await confirm({
+                title: ids.length === 1 ? 'Delete image' : 'Delete selected images',
+                message: `Permanently delete ${ids.length} image${ids.length === 1 ? '' : 's'} from the album and website gallery? This cannot be undone.`,
+                confirmLabel: ids.length === 1 ? 'Delete image' : `Delete ${ids.length} images`,
+                danger: true,
+            });
+            if (!yes) return;
+            if (ids.length === 1) {
+                await apiClient.deleteImage(ids[0]);
+                setSelectedImageIds(current => current.filter(id => id !== ids[0]));
+                notify('success', 'Image deleted.');
+            } else {
+                const result = await apiClient.deleteImages(ids);
+                const removed = new Set(result.success || result.Success || []);
+                setSelectedImageIds(current => current.filter(id => !removed.has(id)));
+                const failures = result.failed || result.Failed || [];
+                notify(failures.length ? 'error' : 'success', failures.length ? `${removed.size} deleted. ${failures.length} could not be deleted; refresh and retry.` : `${removed.size} images deleted.`);
+            }
+            await loadAlbums();
+        } catch (error) {
+            notify('error', error.message || 'Could not delete images. Please retry.');
+            await loadAlbums();
+        } finally {
+            uploadLock.current = false;
+            setSaving(false);
         }
     };
 
@@ -200,12 +242,15 @@ export default function AlbumsPanel() {
                                             }}
                                         />
                                     </label>
+                                    <button type="button" className={styles.cancelBtn} disabled={saving} onClick={() => { setActiveAlbumId(album.id); setSelectedImageIds([]); }}>
+                                        Manage images
+                                    </button>
                                     <button
                                         className={styles.deleteBtn}
                                         disabled={saving}
                                         onClick={() => handleDelete(album.id)}
                                     >
-                                        Delete
+                                        Delete album
                                     </button>
                                 </div>
                             </div>
@@ -213,6 +258,29 @@ export default function AlbumsPanel() {
                     ))}
                 </div>
             )}
+
+            {activeAlbum && <section ref={imageWorkspace} className={imageStyles.workspace} aria-label={`Images in ${activeAlbum.albumName}`}>
+                <div className={imageStyles.toolbar}>
+                    <div><h3>{activeAlbum.albumName}</h3><p>{activeAlbum.images.length} images · {selectedImageIds.length} selected</p></div>
+                    <button type="button" className={styles.cancelBtn} disabled={saving} onClick={() => { setActiveAlbumId(null); setSelectedImageIds([]); }}>Close images</button>
+                </div>
+                {canDeleteImages && activeAlbum.images.length > 0 && <div className={imageStyles.toolbar}>
+                    <div className={imageStyles.actions}>
+                        <button type="button" className={styles.cancelBtn} disabled={saving} onClick={() => setSelectedImageIds(activeAlbum.images.map(image => image.id))}>Select all images</button>
+                        <button type="button" className={styles.cancelBtn} disabled={saving || !selectedImageIds.length} onClick={() => setSelectedImageIds([])}>Clear selection</button>
+                    </div>
+                    <button type="button" className={styles.deleteBtn} disabled={saving || !selectedImageIds.length} onClick={() => handleDeleteImages(selectedImageIds)}>Delete selected ({selectedImageIds.length})</button>
+                </div>}
+                {activeAlbum.images.length === 0 ? <p>No images in this album yet.</p> : <div className={imageStyles.grid}>
+                    {activeAlbum.images.map((image, index) => <article key={image.id} className={`${imageStyles.imageCard} ${selectedImageIds.includes(image.id) ? imageStyles.selected : ''}`}>
+                        {image.url ? <Image loader={cloudinaryImage} width={400} height={300} sizes="(max-width: 480px) 90vw, 240px" src={image.url} alt={`Image ${index + 1} in ${activeAlbum.albumName}`} loading="lazy" className={imageStyles.preview} /> : <div className={imageStyles.placeholder}>Preview unavailable</div>}
+                        <div className={imageStyles.imageActions}>
+                            {canDeleteImages ? <label><input type="checkbox" checked={selectedImageIds.includes(image.id)} disabled={saving} aria-label={`Select image ${index + 1}`} onChange={event => setSelectedImageIds(current => event.target.checked ? [...current, image.id] : current.filter(id => id !== image.id))} />Image {index + 1}</label> : <span>Image {index + 1}</span>}
+                            {canDeleteImages && <button type="button" className={styles.deleteBtn} disabled={saving} aria-label={`Delete image ${index + 1}`} onClick={() => handleDeleteImages([image.id])}>Delete</button>}
+                        </div>
+                    </article>)}
+                </div>}
+            </section>}
 
             {showModal && (
                 <div className={styles.modal} onClick={handleCloseModal}>
