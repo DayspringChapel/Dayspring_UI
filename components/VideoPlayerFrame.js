@@ -1,25 +1,70 @@
 'use client';
 
-import {useEffect, useLayoutEffect, useRef, useState} from 'react';
+import {useCallback, useEffect, useLayoutEffect, useRef, useState} from 'react';
 import styles from './VideoPlayerFrame.module.css';
 
 // Keep the original player in its React/DOM position. Reparenting a YouTube iframe
 // reloads it, so the universal mini player uses CSS rather than moving the iframe.
 export default function VideoPlayerFrame({children, title='Video', className='', style, containerRef, enabled=true, ready=true}) {
-    const ownRef=useRef(null),button=useRef(null);
+    const ownRef=useRef(null),button=useRef(null),anchor=useRef(null);
     const root=containerRef||ownRef;
     const [floating,setFloating]=useState(false),[ratio,setRatio]=useState('16 / 9');
     const [native,setNative]=useState(false),[loaded,setLoaded]=useState(false),[nativeActive,setNativeActive]=useState(false),[error,setError]=useState('');
+    const [pinned,setPinned]=useState(false),[pinBox,setPinBox]=useState({top:0,left:0,width:0,height:0});
+    const pinState=useRef(false),natural=useRef(null),played=useRef(false),suppressed=useRef(false),seen=useRef(false);
+    const setPin=useCallback(value=>{pinState.current=value;setPinned(value);},[]);
+    const fixed=floating||pinned;
 
     useLayoutEffect(()=>{
         const element=root.current;
-        if(!floating||!element?.showPopover)return;
+        if(!fixed||!element?.showPopover)return;
         // The top layer escapes transformed/clipped cards without reparenting the
         // iframe. Ordinary fixed positioning remains the older-browser fallback.
         element.setAttribute('popover','manual');
         try{element.showPopover();}catch{element.removeAttribute('popover');}
         return()=>{element.hidePopover?.();element.removeAttribute('popover');};
-    },[floating,root]);
+    },[fixed,root]);
+
+    useEffect(()=>{
+        const element=root.current;
+        if(!enabled||!ready||floating||nativeActive||style?.position==='absolute'||!element?.closest('.public-site'))return;
+        let frame;
+        const check=()=>{
+            const header=document.querySelector('.public-site > header');
+            if(document.querySelector('dialog[open]')||header?.querySelector('[aria-expanded="true"]')){setPin(false);return;}
+            const video=element.querySelector('video');
+            if(!element.querySelector('iframe')&&!played.current&&(!video||video.paused)){setPin(false);return;}
+            const top=Math.max(0,header?.getBoundingClientRect().bottom||0)+8;
+            const box=anchor.current?.getBoundingClientRect();if(!box||box.width<1){setPin(false);return;}
+            if(box.top>=top&&box.top<innerHeight){seen.current=true;suppressed.current=false;}
+            const shouldPin=seen.current&&!suppressed.current&&box.top<top-1;
+            if(shouldPin){
+                if(!pinState.current){
+                    const original=element.getBoundingClientRect();
+                    natural.current={width:original.width,height:original.height};
+                    if(original.width&&original.height)setRatio(`${original.width} / ${original.height}`);
+                    window.dispatchEvent(new CustomEvent('dayspring:mini-player',{detail:element}));
+                }
+                const width=Math.min(box.width,innerWidth-16),left=Math.max(8,Math.min(box.left,innerWidth-width-8));
+                const originalHeight=width*(natural.current?.height||9)/(natural.current?.width||16);
+                const height=Math.min(originalHeight,Math.max(80,(innerHeight-top)*.55));
+                setPinBox(previous=>previous.top===top&&previous.left===left&&previous.width===width&&previous.height===height?previous:{top,left,width,height});
+            }
+            setPin(shouldPin);
+        };
+        const schedule=()=>{cancelAnimationFrame(frame);frame=requestAnimationFrame(check);};
+        const play=()=>{played.current=true;suppressed.current=false;schedule();};
+        const ended=()=>{played.current=false;schedule();};
+        const other=event=>{if(event.detail!==element){suppressed.current=true;setPin(false);}};
+        const resize=new ResizeObserver(schedule),observer=new MutationObserver(schedule);
+        resize.observe(anchor.current);const header=document.querySelector('.public-site > header');if(header)resize.observe(header);
+        observer.observe(element,{childList:true,subtree:true});
+        if(header)observer.observe(header,{childList:true,subtree:true,attributes:true,attributeFilter:['aria-expanded']});
+        element.addEventListener('play',play,true);element.addEventListener('ended',ended,true);
+        window.addEventListener('scroll',schedule,{passive:true});window.addEventListener('resize',schedule);window.addEventListener('focusin',schedule);window.addEventListener('dayspring:mini-player',other);
+        schedule();
+        return()=>{cancelAnimationFrame(frame);resize.disconnect();observer.disconnect();element.removeEventListener('play',play,true);element.removeEventListener('ended',ended,true);window.removeEventListener('scroll',schedule);window.removeEventListener('resize',schedule);window.removeEventListener('focusin',schedule);window.removeEventListener('dayspring:mini-player',other);};
+    },[enabled,ready,floating,nativeActive,root,setPin,style?.position]);
 
     useEffect(()=>{
         const element=root.current,video=element?.querySelector('video');
@@ -40,8 +85,8 @@ export default function VideoPlayerFrame({children, title='Video', className='',
 
     useEffect(()=>{
         if(!floating)return;
-        const escape=event=>{if(event.key==='Escape'&&!document.fullscreenElement){setFloating(false);button.current?.focus();}};
-        const otherPlayer=event=>{if(event.detail!==root.current)setFloating(false);};
+        const escape=event=>{if(event.key==='Escape'&&!document.fullscreenElement){suppressed.current=true;setFloating(false);button.current?.focus();}};
+        const otherPlayer=event=>{if(event.detail!==root.current){suppressed.current=true;setFloating(false);}};
         window.addEventListener('keydown',escape);
         window.addEventListener('dayspring:mini-player',otherPlayer);
         return()=>{window.removeEventListener('keydown',escape);window.removeEventListener('dayspring:mini-player',otherPlayer);};
@@ -49,14 +94,19 @@ export default function VideoPlayerFrame({children, title='Video', className='',
 
     function toggleMini(){
         setError('');
-        if(!floating){
+        if(!floating&&!pinned){
             window.dispatchEvent(new CustomEvent('dayspring:mini-player',{detail:root.current}));
             const box=root.current.getBoundingClientRect();
             if(box.width&&box.height)setRatio(`${box.width} / ${box.height}`);
             setFloating(true);
         }else{
+            suppressed.current=true;setPin(false);
             setFloating(false);
-            requestAnimationFrame(()=>root.current?.scrollIntoView({block:'center',behavior:'instant'}));
+            requestAnimationFrame(()=>{
+                const header=document.querySelector('.public-site > header'),position=anchor.current?.getBoundingClientRect();
+                if(header&&position)window.scrollTo({top:scrollY+position.top-header.getBoundingClientRect().bottom-8,behavior:'instant'});
+                else root.current?.scrollIntoView({block:'center',behavior:'instant'});
+            });
         }
     }
 
@@ -65,6 +115,7 @@ export default function VideoPlayerFrame({children, title='Video', className='',
         if(!video)return;
         setError('');
         try{
+            setPin(false);
             if(document.pictureInPictureElement===video)await document.exitPictureInPicture();
             else if(video.webkitPresentationMode==='picture-in-picture')video.webkitSetPresentationMode('inline');
             else if(document.pictureInPictureEnabled&&video.requestPictureInPicture)await video.requestPictureInPicture();
@@ -75,11 +126,12 @@ export default function VideoPlayerFrame({children, title='Video', className='',
     }
 
     return <>
-        {floating&&style?.position!=='absolute'&&<div aria-hidden="true" style={{width:'100%',aspectRatio:ratio}}/>}
-        <div ref={root} className={`${styles.frame} ${className} ${floating?styles.floating:''}`} style={{position:'relative',width:'100%',aspectRatio:'16 / 9',...style}} data-mini-player={floating?'true':undefined}>
+        <span ref={anchor} aria-hidden="true" style={{display:'block',width:'100%',height:0}}/>
+        {fixed&&style?.position!=='absolute'&&<div aria-hidden="true" style={{width:'100%',aspectRatio:ratio}}/>}
+        <div ref={root} className={`${styles.frame} ${className} ${floating?styles.floating:pinned?styles.pinned:''}`} style={{position:'relative',width:'100%',aspectRatio:'16 / 9',...style,'--pin-top':`${pinBox.top}px`,'--pin-left':`${pinBox.left}px`,'--pin-width':`${pinBox.width}px`,'--pin-height':`${pinBox.height}px`}} data-mini-player={floating?'true':undefined} data-pinned-player={pinned?'true':undefined}>
             {children}
             {enabled&&ready&&<div className={styles.controls} role="group" aria-label={`${title} player options`}>
-                <button ref={button} type="button" onClick={toggleMini} aria-pressed={floating} title={floating?'Return the player to its place on the page':'Keep watching in a floating player while scrolling'}>{floating?'↙ Return to video':'▣ Mini player'}</button>
+                <button ref={button} type="button" onClick={toggleMini} aria-pressed={fixed} title={fixed?'Return the player to its place on the page':'Keep watching in a floating player while scrolling'}>{fixed?'↙ Return to video':'▣ Mini player'}</button>
                 {native&&<button type="button" disabled={!loaded} aria-pressed={nativeActive} onClick={toggleNative} title={loaded?'Open the browser picture-in-picture window':'Play the video to enable picture-in-picture'}>{nativeActive?'Exit picture-in-picture':'Picture-in-picture'}</button>}
             </div>}
             {error&&<p className={styles.error} role="status">{error}</p>}

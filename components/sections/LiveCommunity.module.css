@@ -1,6 +1,6 @@
 .watchGrid { display:grid; grid-template-columns:minmax(0,1fr) minmax(300px,350px); gap:22px; align-items:start; }
 .main,.comments { min-width:0; }
-.comments { position:sticky; top:72px; }
+.comments { position:static; }
 .reactionCard { padding:16px 0; }
 .reactions { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
 .reactions button { display:inline-flex; align-items:center; justify-content:center; gap:6px; border:1px solid #dce3ec; border-radius:24px; padding:8px 12px; min-height:40px; color:#172b43; background:#fff; font-size:12px; }

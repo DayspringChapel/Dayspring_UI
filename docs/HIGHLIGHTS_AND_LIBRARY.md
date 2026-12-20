@@ -1,6 +1,6 @@
 # Highlights and video library
 
-The homepage's **Latest highlights** reads up to five visible recordings in `Highlights/` from the YouTube catalogue. Cards play on the website and retain the shared mini-player controls. **See more** opens `/library#videos`.
+The homepage's **Latest highlights** reads up to five visible recordings in `Highlights/` from the YouTube catalogue. **Watch highlight** opens a responsive popup and attempts playback immediately, retaining the shared mini-player controls. Cards keep their normal height. Close, Escape or tapping the backdrop removes the player to stop playback, restores page scrolling and returns focus to the opening button. **See more** opens `/library#videos`.
 
 The full searchable/monthly **Video library** lives at `/library#videos`, with All videos, Sermons, Highlights, HCC highlights, Weekly highlights and Shorts. Existing `Services/` folders are displayed as Sermons; their stored paths remain compatible. Recordings open at `/live?v=VIDEO_ID`, preserving website sharing, comments and the live shortcut. The live page contains only a **Previous videos → Browse video library** link rather than duplicating the catalogue.
 

@@ -9,8 +9,9 @@ const sermon={videoId:'abcdefghijk',title:'Sunday sermon',description:'Growing i
 const hcc={...sermon,videoId:'lmnopqrstuv',title:'HCC highlights',folder:'Highlights/HCC',date:'2026-12-18T10:00:00Z',duration:120};
 const weekly={...sermon,videoId:'wxyz0123456',title:'Weekly highlights',folder:'Highlights/Weekly highlights',date:'2026-12-19T10:00:00Z',duration:90};
 try{
- for(const width of [390,1280]){
-  const context=await browser.newContext({viewport:{width,height:950},reducedMotion:'reduce'});let videos=[sermon],imports=[],books=0,reads=0,live=false;
+ for(const viewport of [{width:390,height:844},{width:1280,height:950},{width:844,height:390}]){
+  const {width}=viewport;
+  const context=await browser.newContext({viewport,reducedMotion:'reduce'});let videos=[sermon],imports=[],books=0,reads=0,live=false;
   await context.addInitScript(()=>{const get=Storage.prototype.getItem;Storage.prototype.getItem=function(key){return key.startsWith('dayspring_tour_seen_')?'1':get.call(this,key);};});
   await context.route('**/*',route=>{
    const url=new URL(route.request().url()),json=value=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(value)});
@@ -37,7 +38,14 @@ try{
   }
   assert.deepEqual(imports.map(x=>x.folder),['Highlights/HCC','Highlights/Weekly highlights']);
   await page.goto(origin,{waitUntil:'domcontentloaded'});const highlights=page.getByRole('region',{name:'Latest highlights'});await highlights.getByRole('heading',{name:'HCC highlights',exact:true}).waitFor();await highlights.getByRole('heading',{name:'Weekly highlights',exact:true}).waitFor();assert.equal(await highlights.getByRole('heading',{name:'Sunday sermon',exact:true}).count(),0);
-  await highlights.getByRole('button',{name:/Watch highlight.*HCC highlights/}).click();await highlights.getByRole('button',{name:'Play HCC highlights',exact:true}).click();await page.getByTitle('HCC highlights',{exact:true}).waitFor();assert.equal(await page.getByRole('button',{name:'▣ Mini player',exact:true}).count(),1);
+  const watch=highlights.getByRole('button',{name:/Watch highlight.*HCC highlights/});const card=watch.locator('xpath=ancestor::article');const initialHeight=await card.evaluate(el=>el.getBoundingClientRect().height);
+  await watch.click();const popup=page.getByRole('dialog',{name:'HCC highlights',exact:true});await popup.waitFor();await popup.getByTitle('HCC highlights',{exact:true}).waitFor();
+  assert.match(await popup.getByTitle('HCC highlights',{exact:true}).getAttribute('src'),/autoplay=1/);assert.equal(await card.locator('iframe').count(),0);assert.ok(Math.abs(await card.evaluate(el=>el.getBoundingClientRect().height)-initialHeight)<1,'Opening the popup must not expand the card');assert.equal(await page.evaluate(()=>document.body.style.overflow),'hidden');
+  const popupBox=await popup.boundingBox();assert.ok(popupBox.x>=0&&popupBox.y>=0&&popupBox.width<=viewport.width&&popupBox.height<=viewport.height);
+  await popup.screenshot({path:`../.tmp/highlight-popup-${width}.png`});
+  await popup.getByRole('button',{name:'▣ Mini player',exact:true}).click();await page.locator('[data-mini-player="true"]').waitFor();await popup.getByRole('button',{name:'Close highlight player',exact:true}).click();await popup.waitFor({state:'hidden'});assert.equal(await highlights.locator('iframe').count(),0);assert.equal(await page.locator('[data-mini-player="true"]').count(),0);assert.equal(await watch.evaluate(el=>el===document.activeElement),true);assert.notEqual(await page.evaluate(()=>document.body.style.overflow),'hidden');
+  await watch.click();await popup.waitFor();await page.keyboard.press('Escape');await popup.waitFor({state:'hidden'});assert.equal(await highlights.locator('iframe').count(),0);
+  await watch.click();await popup.waitFor();await page.mouse.click(3,3);await popup.waitFor({state:'hidden'});assert.equal(await highlights.locator('iframe').count(),0);
   await highlights.getByRole('link',{name:'See more →',exact:true}).click();await page.waitForURL('**/library#videos');const library=page.getByRole('region',{name:'Video library',exact:true});await library.getByRole('link',{name:/Sunday sermon/}).waitFor();assert.equal(await library.getByRole('link').count(),3);assert.equal(books,0);
   await library.getByRole('button',{name:'HCC highlights',exact:true}).click();await library.getByRole('link',{name:/HCC highlights/}).waitFor();await waitCards(1);assert.equal(await library.getByRole('link').count(),1);
   await library.getByRole('button',{name:'Weekly highlights',exact:true}).click();await library.getByRole('link',{name:/Weekly highlights/}).waitFor();await waitCards(1);assert.equal(await library.getByRole('link').count(),1);
@@ -54,5 +62,5 @@ try{
   await highlights.scrollIntoViewIfNeeded();await page.waitForFunction(()=>getComputedStyle(document.querySelector('[aria-labelledby="highlights-heading"]').parentElement).opacity==='1');
   await highlights.screenshot({path:`../.tmp/highlights-home-${width}.png`});assert.deepEqual(errors,[]);await context.close();
  }
- console.log('PASS: admin YouTube-link import, HCC/weekly curation, dynamic homepage highlights with inline player, See more to categorized library, search/month filters, no books requests, live page link without full catalogue, deep links, hide action, mobile and desktop.');
+ console.log('PASS: admin import and categories; highlight popup without card expansion; close/Escape/backdrop stop playback and restore focus/scroll; mini-player cleanup; mobile/desktop/landscape; Library links, filters, no books requests and live playback.');
 }finally{await browser.close();}

@@ -15,11 +15,12 @@ const YOUTUBE_RATIO = 16 / 9;
 // as background media) instead of sizing itself by aspect ratio.
 // Pass `autoplay` to have it start playing immediately like a static image would —
 // browsers only allow this muted, so autoplay always implies muted + looped.
-export default function VideoEmbed({ youtubeUrl, videoUrl, title = 'Video', className = '', style, fill = false, autoplay = false }) {
+// `startPlaying` opens an interactive YouTube player after a user-triggered action.
+export default function VideoEmbed({ youtubeUrl, videoUrl, title = 'Video', className = '', style, fill = false, autoplay = false, startPlaying = false }) {
     const youtubeId = extractYouTubeId(youtubeUrl);
     const containerRef = useRef(null);
     const [coverSize, setCoverSize] = useState(null);
-    const [near,setNear]=useState(false),[activated,setActivated]=useState(false),[motion,setMotion]=useState(false);
+    const [near,setNear]=useState(false),[activated,setActivated]=useState(startPlaying),[motion,setMotion]=useState(false);
     const [failedSource,setFailedSource]=useState(null);
     useEffect(()=>{
         const element=containerRef.current;if(!element)return;

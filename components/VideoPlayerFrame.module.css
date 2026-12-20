@@ -1,4 +1,6 @@
 .frame { min-width:0; background:#000; }
+.pinned { position:fixed !important; inset:var(--pin-top) auto auto var(--pin-left) !important; width:var(--pin-width) !important; height:var(--pin-height) !important; margin:0 !important; padding:0 !important; z-index:40; border-radius:8px; overflow:hidden; box-shadow:0 5px 22px #0004; }
+.pinned iframe,.pinned video { width:100% !important; height:100% !important; object-fit:contain !important; }
 .controls { position:absolute; top:8px; right:8px; z-index:4; display:flex; gap:6px; flex-wrap:wrap; justify-content:flex-end; max-width:calc(100% - 16px); }
 .frame .controls button { min-height:44px; padding:8px 10px; border:1px solid #ffffff70; border-radius:8px; background:#111c2eed; color:#fff; font-size:12px; font-weight:700; line-height:1.2; cursor:pointer; box-shadow:0 2px 8px #0003; }
 .controls button:disabled { opacity:.6; cursor:not-allowed; }

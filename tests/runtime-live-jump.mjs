@@ -27,10 +27,11 @@ try{
   await page.evaluate(()=>{document.querySelector('#fixture-video').controls=true;});await notice.waitFor();assert.equal(await notice.getByRole('link',{name:'Watch live now'}).getAttribute('href'),'/live');
   await page.evaluate(()=>document.querySelector('#fixture-video').remove());await notice.waitFor({state:'detached'});
   live=false;await page.evaluate(()=>window.dispatchEvent(new Event('focus')));
-  await page.getByRole('button',{name:/Watch highlight.*Recording from library/}).click();await page.getByRole('button',{name:'Play Recording from library',exact:true}).click();await page.getByTitle('Recording from library',{exact:true}).waitFor();await page.waitForTimeout(300);assert.equal(await notice.count(),0);
-  live=true;await page.evaluate(()=>window.dispatchEvent(new Event('focus')));await notice.waitFor();assert.equal(await page.getByTitle('Recording from library',{exact:true}).count(),1,'A live notification must not interrupt the recording on another page');
+  await page.getByRole('button',{name:/Watch highlight.*Recording from library/}).click();await page.getByTitle('Recording from library',{exact:true}).waitFor();await page.waitForTimeout(300);assert.equal(await notice.count(),0);
+  const popupJump=page.getByRole('dialog',{name:'Recording from library',exact:true}).getByRole('link',{name:'Watch live now →',exact:true});
+  live=true;await page.evaluate(()=>window.dispatchEvent(new Event('focus')));await popupJump.waitFor();assert.equal(await page.getByTitle('Recording from library',{exact:true}).count(),1,'A live notification must not interrupt the recording on another page');
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
-  await notice.getByRole('link',{name:'Watch live now'}).click();await page.waitForURL(origin+'/live');await page.getByTitle('YouTube Live Stream',{exact:true}).waitFor();assert.equal(await notice.count(),0);
+  await popupJump.click();await page.waitForURL(origin+'/live');await page.getByTitle('YouTube Live Stream',{exact:true}).waitFor();assert.equal(await notice.count(),0);
   await page.goto(origin+'/live?v=lmnopqrstuv',{waitUntil:'domcontentloaded'});await page.getByTitle('Archive recording',{exact:true}).waitFor();await notice.waitFor();
   live=false;await page.evaluate(()=>window.dispatchEvent(new Event('focus')));await notice.waitFor({state:'detached'});assert.equal(await page.getByTitle('Archive recording',{exact:true}).count(),1);
   assert.deepEqual(errors,[]);await context.close();
