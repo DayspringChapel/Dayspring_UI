@@ -9,7 +9,7 @@ import VideoPlayerFrame from '@/components/VideoPlayerFrame';
 import { extractYouTubeId } from '@/lib/youtube';
 import { newestSermonsFirst, sermonDateLabel } from '@/lib/sermons';
 
-export default function SermonSection({ limit = null }) {
+export default function SermonSection({ limit = null, audioOnly = false }) {
     const [sermons, setSermons] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
@@ -19,14 +19,14 @@ export default function SermonSection({ limit = null }) {
             setLoading(true);
             setError(null);
             const data = await apiClient.getSermons();
-            const ordered = newestSermonsFirst(Array.isArray(data) ? data : []);
+            const ordered = newestSermonsFirst((Array.isArray(data) ? data : []).filter(item=>!audioOnly||Number(item.sermonType)===1));
             setSermons(limit ? ordered.slice(0, limit) : ordered);
         } catch {
             setError('We could not load the sermons. Please try again.');
         } finally {
             setLoading(false);
         }
-    }, [limit]);
+    }, [limit,audioOnly]);
     useEffect(() => { Promise.resolve().then(fetchSermons); }, [fetchSermons]);
 
     return (
@@ -35,7 +35,7 @@ export default function SermonSection({ limit = null }) {
                 <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-5 mb-8 md:mb-10">
                     <div>
                         <p className="text-primary text-xs font-bold uppercase tracking-widest mb-3">The word for your week</p>
-                        <h2 id="sermons-heading" className="text-3xl md:text-4xl font-bold text-gray-900 mb-3">{limit ? 'Latest sermons' : 'Sermons'}</h2>
+                        <h2 id="sermons-heading" className="text-3xl md:text-4xl font-bold text-gray-900 mb-3">{audioOnly?'Audio sermons':limit ? 'Latest sermons' : 'Sermons'}</h2>
                         <p className="text-gray-700 max-w-xl leading-relaxed">Listen, reflect and grow with messages from our services. Newest messages first.</p>
                     </div>
                     {limit && <Link href="/library" className="inline-flex items-center justify-center gap-3 rounded-lg border border-gray-300 px-5 py-3 text-sm font-semibold text-gray-900 hover:border-primary hover:text-primary transition-colors shrink-0 self-start sm:self-auto">See more <span aria-hidden="true">→</span></Link>}

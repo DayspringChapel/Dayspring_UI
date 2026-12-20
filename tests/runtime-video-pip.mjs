@@ -27,6 +27,8 @@ try{
    if(url.pathname.endsWith('/MediaContent/native'))return json({id:'native',title:'Uploaded preview',contentTypeName:'Video',cloudinaryUrl:origin+'/fixture-video.mp4',workflowStatus:0});
    if(url.pathname.endsWith('/MediaContent/embedded'))return json({id:'embedded',title:'Embedded preview',contentTypeName:'Video',youtubeUrl:'https://youtu.be/lmnopqrstuv',workflowStatus:0});
    if(url.pathname.endsWith('/Sermons'))return json([{id:'recorded',title:'Recording',sermonType:2,youtubeUrl:'https://youtu.be/lmnopqrstuv',sermonDate:'2026-12-01T10:00:00Z'}]);
+   if(url.pathname.endsWith('/video-library'))return json({items:[{videoId:'lmnopqrstuv',title:'Recording',folder:'Services/Sunday Sermon',date:'2026-12-01T10:00:00Z',views:1}],total:1,folders:['Services/Sunday Sermon'],months:['2026-12']});
+   if(url.pathname.endsWith('/video-library/lmnopqrstuv'))return json({videoId:'lmnopqrstuv',title:'Recording',folder:'Services/Sunday Sermon',date:'2026-12-01T10:00:00Z',views:1});
    if(url.pathname.startsWith('/api/live-engagement/'))return json(url.pathname.endsWith('/comments')?{comments:[],sharingState:'Connected'}:{counts:{},mine:[]});
    if(url.pathname.startsWith('/api/live-analytics/'))return json({watching:1,views:1,playbackMeasured:true});
    if(url.pathname==='/fixture-video.mp4')return route.fulfill({status:200,contentType:'video/mp4',body:''});
@@ -46,7 +48,7 @@ try{
    await button.click();await page.keyboard.press('Escape');await floating.waitFor({state:'detached'});await page.evaluate(()=>document.getElementById('scroll-fixture').remove());
   }
   await page.goto(origin+'/live',{waitUntil:'domcontentloaded'});await page.getByTitle('YouTube Live Stream',{exact:true}).waitFor();await floatingCheck(page.getByTitle('YouTube Live Stream',{exact:true}));
-  await page.goto(origin+'/library',{waitUntil:'domcontentloaded'});await page.getByRole('button',{name:/Watch message.*Recording/}).click();await page.getByTitle('Recording',{exact:true}).waitFor();await floatingCheck(page.getByTitle('Recording',{exact:true}));
+  await page.goto(origin+'/library',{waitUntil:'domcontentloaded'});await page.getByRole('link',{name:/Recording.*Sermons/}).click();await page.getByTitle('Recording',{exact:true}).waitFor();await floatingCheck(page.getByTitle('Recording',{exact:true}));
   await page.goto(origin+'/admin/media/detail?id=embedded',{waitUntil:'domcontentloaded'});await page.getByRole('button',{name:'Play Embedded preview',exact:true}).click();await page.getByTitle('Embedded preview',{exact:true}).waitFor();await floatingCheck(page.getByTitle('Embedded preview',{exact:true}));
   await page.goto(origin+'/admin/media/detail?id=native',{waitUntil:'domcontentloaded'});await page.getByRole('group',{name:'Uploaded preview player options'}).waitFor();await page.getByRole('button',{name:'▣ Mini player',exact:true}).waitFor();
   if(native){

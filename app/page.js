@@ -2,9 +2,8 @@ import VideoHero from '@/components/sections/VideoHero';
 import WelcomeSection from '@/components/sections/WelcomeSection';
 import EventsSection from '@/components/sections/EventsSection';
 import LibrarySection from '@/components/sections/LibrarySection';
-import SermonSection from '@/components/sections/SermonSection';
+import HighlightsSection from '@/components/sections/HighlightsSection';
 import GalleryPreviewSection from '@/components/sections/GalleryPreviewSection';
-import YouTubeFeed from '@/components/sections/YouTubeFeed';
 import NewsletterSection from '@/components/sections/NewsletterSection';
 import ScrollReveal from '@/components/ui/ScrollReveal';
 
@@ -35,17 +34,12 @@ export default function Home() {
 
       {/* Sermon Section */}
       <ScrollReveal>
-        <SermonSection limit={5} />
+        <HighlightsSection />
       </ScrollReveal>
 
       {/* Gallery Preview Section */}
       <ScrollReveal>
         <GalleryPreviewSection />
-      </ScrollReveal>
-
-      {/* YouTube Feed Section */}
-      <ScrollReveal>
-        <YouTubeFeed />
       </ScrollReveal>
 
       {/* Newsletter Section */}

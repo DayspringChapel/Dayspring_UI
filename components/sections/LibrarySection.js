@@ -6,46 +6,38 @@ import Link from 'next/link';
 import apiClient from '@/lib/apiClient';
 
 export default function LibrarySection() {
-    const [bookCount, setBookCount] = useState(null);
-    const [audioCount, setAudioCount] = useState(null);
-    const [videoCount, setVideoCount] = useState(null);
+    const [counts, setCounts] = useState({});
 
     useEffect(() => {
-        apiClient.getBooks().then((data) => setBookCount((data || []).length)).catch(() => setBookCount(0));
-        apiClient.getSermons().then((data) => {
-            const sermons = Array.isArray(data) ? data : [];
-            setAudioCount(sermons.filter((sermon) => sermon.sermonType === 1).length);
-            setVideoCount(sermons.filter((sermon) => sermon.sermonType === 2).length);
-        }).catch(() => {
-            setAudioCount(0);
-            setVideoCount(0);
-        });
+        let active=true;
+        for(const folder of ['Services','Highlights/HCC','Highlights/Weekly highlights'])apiClient.request(`/api/v1/video-library?folder=${encodeURIComponent(folder)}&pageSize=1`).then(data=>{if(active)setCounts(value=>({...value,[folder]:data.total}));}).catch(()=>{});
+        return()=>{active=false;};
     }, []);
 
     const libraryItems = [
         {
             id: 1,
-            title: 'Christian Books',
-            count: bookCount,
-            label: 'books available',
-            image: '/library.png',
-            href: '/library',
+            title: 'Sermons',
+            count: counts.Services ?? null,
+            label: 'videos',
+            image: '/carousel-img-1.png',
+            href: '/library?collection=Services#videos',
         },
         {
             id: 2,
-            title: 'Audio Sermons',
-            count: audioCount,
-            label: 'messages',
-            image: '/headset.png',
-            href: '/library',
+            title: 'HCC Highlights',
+            count: counts['Highlights/HCC'] ?? null,
+            label: 'highlights',
+            image: '/about-cover.png',
+            href: '/library?collection=Highlights%2FHCC#videos',
         },
         {
             id: 3,
-            title: 'Video Sermons',
-            count: videoCount,
-            label: 'teachings',
-            image: '/carousel-img-1.png',
-            href: '/library',
+            title: 'Weekly Highlights',
+            count: counts['Highlights/Weekly highlights'] ?? null,
+            label: 'highlights',
+            image: '/carousel-img-2.png',
+            href: '/library?collection=Highlights%2FWeekly%20highlights#videos',
         },
     ];
 
@@ -57,8 +49,7 @@ export default function LibrarySection() {
                 </h2>
 
                 <p className="mb-12 max-w-3xl mx-auto text-lg leading-relaxed text-black">
-                    Get access to transformational resources like books, sermons, and other materials necessary for
-                    your growth and development
+                    Watch sermons, HCC highlights and weekly moments from our church community.
                 </p>
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-12 mt-12">

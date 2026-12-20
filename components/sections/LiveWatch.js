@@ -5,7 +5,6 @@ import apiClient from '@/lib/apiClient';
 import {activeLiveStreams,liveEmbedUrl,liveYouTubeVideoId} from '@/lib/livePlayer';
 import LiveCommunity from './LiveCommunity';
 import LivePlayer from './LivePlayer';
-import VideoArchive from './VideoArchive';
 import WatchShare from '@/components/WatchShare';
 import styles from './LiveWatch.module.css';
 
@@ -39,7 +38,6 @@ export default function LiveWatch(){
   if(liveKey&&lastLive.current!==undefined&&lastLive.current!==liveKey){setRecording(null);setRecordingError('');videoRequest.current?.abort();const url=new URL(window.location.href);url.searchParams.delete('v');window.history.replaceState(null,'',url.pathname+url.search);}
   lastLive.current=liveKey;
  },[liveKey,settings]);
- function watch(video){videoRequest.current?.abort();setRecording(video);setRecordingError('');const url=new URL(window.location.href);url.searchParams.set('v',video.videoId);window.history.pushState(null,'',url.pathname+url.search);window.scrollTo({top:0,behavior:'instant'});}
  function backToLive(){videoRequest.current?.abort();setRecording(null);setRecordingError('');window.history.pushState(null,'','/live');window.scrollTo({top:0,behavior:'instant'});}
  const stream=recording?{platform:'youtube',label:'YouTube',url:`https://www.youtube.com/watch?v=${recording.videoId}`,embedAllowed:true}:liveStream;
  const videoId=recording?.videoId||liveYouTubeVideoId(stream);const embed=stream?liveEmbedUrl(stream,origin):null;
@@ -54,6 +52,6 @@ export default function LiveWatch(){
   {recordingError&&<p className={styles.error} role="alert">{recordingError}</p>}
   {streams.length>1&&!recording&&<div className={styles.platforms} aria-label="Watch on a platform">{streams.map(x=><button key={x.platform} aria-pressed={stream?.platform===x.platform} onClick={()=>setSelected(x.platform)}>{x.label}</button>)}</div>}
   {videoId?<LiveCommunity key={`${videoId}:${!recording}`} videoId={videoId} live={!recording} actions={<WatchShare video={recording} active={!!liveStream&&!error}/>} details={description}>{player}</LiveCommunity>:<div>{player}<div style={{marginTop:12}}><WatchShare active={!!liveStream&&!error}/></div></div>}
-  <div id="previous-videos"><VideoArchive onWatch={watch}/></div>
+  <section id="previous-videos" className={styles.description} style={{marginTop:32}} aria-labelledby="previous-videos-heading"><h2 id="previous-videos-heading">Previous videos</h2><p>Explore sermons, HCC highlights and weekly highlights in our library.</p><Link href="/library#videos" className={styles.primary} style={{marginTop:12}}>Browse video library →</Link></section>
  </div></section>;
 }

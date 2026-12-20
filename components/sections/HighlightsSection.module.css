@@ -1,0 +1,17 @@
+.section { max-width:1280px; margin:auto; padding:48px 24px; color:#172b43; }
+.section header { display:flex; justify-content:space-between; align-items:end; flex-wrap:wrap; gap:20px; margin-bottom:32px; }
+.section .eyebrow { color:#a64b16; font-size:11px; font-weight:750; letter-spacing:.12em; margin-bottom:10px; }
+.section h2 { font-size:clamp(28px,3vw,36px); font-weight:800; line-height:1.2; margin-bottom:12px; }
+.section header p { color:#526177; line-height:1.7; font-size:15px; }
+.more { display:inline-flex; align-items:center; min-height:44px; padding:10px 20px; border:1px solid #c9d3e0; border-radius:8px; color:#172b43; font-size:13px; font-weight:750; }
+.grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:24px; align-items:start; }
+.card { min-width:0; border:1px solid #dce3ec; border-radius:12px; overflow:hidden; background:#fff; }
+.thumbnail { position:relative; aspect-ratio:16/9; background:#e5eaf1; }
+.image { object-fit:cover; }
+.thumbnail span { position:absolute; top:12px; left:12px; max-width:calc(100% - 24px); padding:5px 9px; border-radius:5px; color:#172b43; background:#fffffff5; font-size:11px; font-weight:750; }
+.content { padding:20px; }
+.content time { font-size:13px; color:#526177; }
+.content h3 { font-size:20px; line-height:1.4; font-weight:800; margin:10px 0 20px; overflow-wrap:anywhere; }
+.section button { min-height:44px; padding:10px 16px; border:0; border-radius:8px; background:#ae4f15; color:#fff; font-size:13px; font-weight:750; }
+@media(max-width:1024px) { .grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media(max-width:640px) { .section { padding:32px 20px; } .grid { grid-template-columns:minmax(0,1fr); } }
