@@ -77,3 +77,37 @@ test('an invalid signature discards the cached grant so a retry gets a fresh aut
     await prepareDirectUploads(body, '/api/v1/MediaContent/uploads', 'POST', sign, 'owner', async () => ({ public_id: current.publicId }));
     assert.equal(signatures, 2);
 });
+
+
+test('album cover and 25-image batches bypass the proxy with progress and resumable uploads', async () => {
+    const previousWindow = globalThis.window;
+    const events = [];
+    globalThis.window = { dispatchEvent(event) { events.push(event.detail); } };
+    try {
+        for (const path of ['/api/v1/Albums/create-album', '/api/v1/Images/upload', '/api/v1/Images/uploads']) assert.equal(supportsDirectUploads(path, 'POST'), true);
+        const body = new FormData(); body.append('AlbumId', crypto.randomUUID());
+        for (let i = 0; i < 25; i++) body.append('Images', new File([new Uint8Array(256 * 1024)], `image-${i}.jpg`, { type: 'image/jpeg' }));
+        assert.throws(() => assertSafeProxyUpload(body), /website proxy/);
+        let current, transfers = 0, failOnce = true, signatures = 0;
+        const sign = async payload => { signatures++; assert.equal(payload.field, 'Images'); current = { ...grant(), uploadUrl: 'https://api.cloudinary.com/v1_1/synthetic/image/upload' }; return current; };
+        const transport = async (url, form, headers, progress) => {
+            transfers++;
+            if (transfers === 10 && failOnce) { failOnce = false; throw new Error('Connection interrupted'); }
+            progress(0.5); progress(1); return { public_id: current.publicId };
+        };
+        await assert.rejects(() => prepareDirectUploads(body, '/api/v1/Images/uploads', 'POST', sign, 'owner', transport), /Connection interrupted/);
+        // Retry the failed image's cached grant, while successful images need no transfer.
+        const cachedGrant = current;
+        const result = await prepareDirectUploads(body, '/api/v1/Images/uploads', 'POST', sign, 'owner', async (...args) => {
+            if (transfers === 10) current = cachedGrant;
+            return transport(...args);
+        });
+        assert.equal(transfers, 26); assert.equal(signatures, 25);
+        assert.equal(result.form.getAll('Images').length, 25);
+        assert.equal([...result.form.values()].some(value => value instanceof Blob), false);
+        assert.doesNotThrow(() => assertSafeProxyUpload(result.form));
+        assert.equal(events.at(-1).phase, 'saving'); assert.equal(events.at(-1).completedFiles, 25);
+        assert.ok(events.some(e => e.totalFiles === 25 && e.filePercent === 50));
+        result.complete(); assert.equal(events.at(-1).percent, 100);
+    } finally { if (previousWindow === undefined) delete globalThis.window; else globalThis.window = previousWindow; }
+});

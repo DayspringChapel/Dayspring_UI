@@ -20,7 +20,8 @@ export default function UploadProgress() {
     return <aside className={`${styles.panel} ${upload.phase === 'error' ? styles.error : ''}`} aria-label="File upload progress">
         <div className={styles.header}><strong role="status">{LABELS[upload.phase]}</strong>{finished && <button type="button" aria-label="Dismiss upload status" onClick={() => setUpload(null)}>×</button>}</div>
         <p>{upload.name}</p>
+        {upload.totalFiles > 1 && <p role="status">{upload.completedFiles} of {upload.totalFiles} files uploaded{upload.phase === 'uploading' && upload.completedFiles < upload.totalFiles ? ` - Current file ${upload.filePercent}%` : ''}</p>}
         {upload.phase !== 'error' && <><progress max="100" value={upload.percent} aria-label="Upload progress" /><span>{upload.percent}%</span></>}
-        {upload.phase === 'saving' && <p>The file has reached storage. Keep this page open while its record is saved.</p>}
+        {upload.phase === 'saving' && <p>Your files have reached storage. Keep this page open while its record is saved.</p>}
     </aside>;
 }
