@@ -1,21 +1,17 @@
 import Image from '@/components/PublicImage';
 import Link from 'next/link';
 import VideoEmbed from '@/components/VideoEmbed';
-import { extractYouTubeId } from '@/lib/youtube';
+import { eventVideos } from '@/lib/eventPresentation';
 import styles from './EventMediaDisplay.module.css';
 
-export default function EventMediaDisplay({ event, compact = false }) {
+export default function EventMediaDisplay({ event, compact = false, showFlyer = true }) {
     const title = event.heading || event.title || 'Event';
-    const flyer = event.eventImage;
-    const videos = (event.videos || []).filter(video => extractYouTubeId(video.youtubeUrl) || video.videoUrl);
-    if (extractYouTubeId(event.highlightYoutubeUrl) || event.highlightVideoUrl) {
-        const duplicate = videos.some(video => (event.highlightYoutubeUrl && video.youtubeUrl === event.highlightYoutubeUrl) || (event.highlightVideoUrl && video.videoUrl === event.highlightVideoUrl));
-        if (!duplicate) videos.unshift({ id: 'featured', title, purpose: event.videoPurpose || 'Highlight', youtubeUrl: event.highlightYoutubeUrl, videoUrl: event.highlightVideoUrl });
-    }
+    const flyer = showFlyer && event.eventImage;
+    const videos = eventVideos(event);
     if (!flyer && !videos.length) return null;
     const displayedVideos = compact ? videos.slice(0, 1) : videos;
     return <section className={styles.section} aria-label={`Media for ${title}`}>
-        <div className={styles.heading}><div><p className={styles.eyebrow}>Take a closer look</p><h2>{compact ? title : 'Event media'}</h2><p>View the flyer{videos.length ? ' and watch the event videos' : ''}.</p></div>{compact && <Link href={`/content/event/${event.id}`}>View event details →</Link>}</div>
+        <div className={styles.heading}><div><p className={styles.eyebrow}>Take a closer look</p><h2>{showFlyer ? (compact ? title : 'Event media') : 'Event videos'}</h2><p>{showFlyer ? 'View the flyer and watch the event videos.' : 'Trailers, highlights and moments from this event.'}</p></div>{compact && <Link href={`/content/event/${event.id}`}>View event details →</Link>}</div>
         <div className={`${styles.grid} ${flyer && videos.length ? styles.withVideo : ''}`}>
             {flyer && <figure className={styles.flyer}>
                 <a href={flyer} target="_blank" rel="noopener noreferrer" aria-label={`Open full flyer for ${title}`}>

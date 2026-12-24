@@ -1,0 +1,33 @@
+.section { background: #faf7f0; padding: 36px 24px 28px; color: #16273e; }
+.frame { max-width: 1200px; margin: 0 auto; }
+.hero { position: relative; isolation: isolate; overflow: hidden; min-height: 480px; display: flex; align-items: center; border-radius: 18px; background: #14243c; box-shadow: 0 12px 30px #15243812; }
+.background { object-fit: cover; object-position: center; z-index: -2; }
+.shade { position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, #0e1c32f5 0%, #10203cde 30%, #10203c80 57%, #10203c0d 100%); }
+.content { padding: 48px 52px 86px; width: 64%; min-width: 0; }
+.back { display: inline-block; margin-bottom: 22px; color: #fff2d7; font-size: 13px; }
+.eyebrow { color: #f7dfae; letter-spacing: .16em; text-transform: uppercase; font-size: 12px; font-weight: 750; margin: 0 0 24px; }
+.eyebrow::after { content: ''; display: block; width: 42px; height: 2px; background: #d0a653; margin-top: 12px; }
+.content h1 { font-family: Georgia, 'Times New Roman', serif; font-size: clamp(36px, 4.6vw, 62px); line-height: 1.09; font-weight: 600; letter-spacing: -.02em; color: #fffaf0; margin: 0 0 30px; overflow-wrap: anywhere; text-wrap: balance; }
+.actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.actions button, .actions a { min-height: 46px; display: inline-flex; justify-content: center; align-items: center; border-radius: 8px; font-size: 14px; font-weight: 700; padding: 12px 18px; cursor: pointer; }
+.primary { color: #fff; background: #af4714; border: 1px solid #dc8f52; }
+.secondary { color: #fffaf0; border: 1px solid #e5d4b7; background: #14243cab; }
+.actions .detailsLink { color: #fff0cf; padding-left: 0; text-decoration: underline; text-underline-offset: 4px; }
+.actions button:hover { filter: brightness(1.12); }
+.section button:focus-visible, .section a:focus-visible { outline: 3px solid #eab96c; outline-offset: 4px; }
+.facts { position: relative; z-index: 1; display: grid; grid-template-columns: 1fr .85fr 1.25fr; gap: 0; margin: -42px 40px 0; padding: 25px 14px; background: #fffcf5; border: 1px solid #e8ddca; border-radius: 12px; box-shadow: 0 10px 24px #29231617; }
+.facts > div { display: flex; gap: 16px; align-items: center; padding: 0 26px; min-width: 0; }
+.facts > div + div { border-left: 1px solid #ddc9a2; }
+.facts svg { flex-shrink: 0; color: #a57320; }
+.facts dt { font-size: 11px; text-transform: uppercase; font-weight: 750; letter-spacing: .12em; color: #586170; margin-bottom: 7px; }
+.facts dd { margin: 0; font-family: Georgia, 'Times New Roman', serif; font-size: 19px; line-height: 1.4; font-weight: 700; color: #172b43; overflow-wrap: anywhere; }
+.dialog { width: min(980px, 94vw); max-height: 94dvh; border: 1px solid #e8ddca; border-radius: 14px; background: #fffdf8; color: #172b43; padding: 0; margin: auto; overflow: auto; overscroll-behavior: contain; }
+.dialog::backdrop { background: #081324d9; }
+.modalHeader { position: sticky; top: 0; z-index: 5; display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 16px 20px; background: #fffdf8; border-bottom: 1px solid #e8ddca; }
+.modalHeader h2 { font-size: 18px; font-weight: 700; margin: 0; overflow-wrap: anywhere; }
+.modalHeader button { min-height: 44px; min-width: 44px; font-size: 26px; border-radius: 8px; border: 1px solid #d5dce5; background: #fff; color: #172b43; cursor: pointer; }
+.flyerDialog { width: min(900px, 94vw); }
+.fullFlyer { width: 100%; height: auto; display: block; object-fit: contain; }
+.original { display: block; padding: 16px 20px; color: #9c4217; font-weight: 700; }
+@media(max-width: 900px) { .content { width: 78%; padding-left: 32px; padding-right: 32px; } .facts { margin-left: 20px; margin-right: 20px; } .facts > div { padding: 0 14px; gap: 10px; } .facts dd { font-size: 17px; } }
+@media(max-width: 600px) { .section { padding: 20px 16px; } .hero { min-height: 430px; border-radius: 14px; align-items: flex-end; } .background { object-position: 65% center; } .shade { background: linear-gradient(0deg, #10203cfa 0%, #10203cd9 40%, #10203c55 80%, #10203c33 100%); } .content { width: 100%; padding: 36px 24px 72px; } .content h1 { font-size: clamp(32px, 9vw, 44px); } .facts { grid-template-columns: minmax(0, 1fr); margin: -32px 12px 0; padding: 4px 20px; } .facts > div { padding: 17px 0; gap: 16px; } .facts > div + div { border-left: 0; border-top: 1px solid #e5d4b7; } .facts dd { font-size: 19px; } .back { margin-bottom: 18px; } }
