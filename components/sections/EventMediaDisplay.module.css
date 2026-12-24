@@ -1,0 +1,19 @@
+.section { max-width: 1152px; margin: 0 auto; padding: 40px 24px; color: #172b43; background: #fff; }
+.heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; margin-bottom: 24px; }
+.heading h2 { font-size: clamp(1.5rem, 3vw, 2rem); line-height: 1.25; margin: 5px 0 10px; overflow-wrap: anywhere; font-weight: 800; }
+.heading p { color: #475569; margin: 0; line-height: 1.6; }
+.heading .eyebrow { text-transform: uppercase; letter-spacing: .12em; font-size: 12px; color: #a34413; font-weight: 700; }
+.section a { color: #9b4011; font-weight: 700; text-underline-offset: 4px; }
+.section a:hover { text-decoration: underline; }
+.section a:focus-visible { outline: 3px solid #2563eb; outline-offset: 4px; }
+.grid { display: grid; gap: 28px; align-items: start; }
+.withVideo { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); }
+.flyer { margin: 0; border: 1px solid #dce3ed; border-radius: 16px; overflow: hidden; background: #f3f5f8; }
+.flyer > a { display: block; }
+.flyerImage { width: 100%; height: auto; max-height: 760px; object-fit: contain; display: block; }
+.flyer figcaption { padding: 16px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; background: #fff; font-size: 14px; }
+.videos { display: grid; gap: 28px; min-width: 0; }
+.videos article { min-width: 0; }
+.purpose { color: #9b4011; font-weight: 700; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; margin: 0 0 6px; }
+.videos h3 { margin: 0 0 14px; color: #172b43; font-size: 20px; font-weight: 700; overflow-wrap: anywhere; }
+@media(max-width: 767px) { .withVideo { grid-template-columns: minmax(0, 1fr); } .section { padding: 28px 20px; } }

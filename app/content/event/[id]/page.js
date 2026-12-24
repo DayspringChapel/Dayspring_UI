@@ -6,6 +6,7 @@ import { HeroCountdown } from '@/components/CountdownTimer';
 import NewsletterSection from '@/components/sections/NewsletterSection';
 import VideoEmbed from '@/components/VideoEmbed';
 import { extractYouTubeId } from '@/lib/youtube';
+import EventMediaDisplay from '@/components/sections/EventMediaDisplay';
 
 export async function generateMetadata({ params }) {
     const { id } = await params;
@@ -106,6 +107,8 @@ export default async function EventDetailPage({ params }) {
                 </div>
             </div>
 
+            <EventMediaDisplay event={event} />
+
             {/* ── Body ──────────────────────────────────────────────── */}
             <section className="py-14 bg-white">
                 <div className="max-w-3xl mx-auto px-6 md:px-8">
@@ -152,7 +155,7 @@ export default async function EventDetailPage({ params }) {
             </section>
 
             <NewsletterSection />
-            {(event.videos?.length > 0 || hasHighlightVideo) && <section style={{ maxWidth: '64rem', margin: '2rem auto', padding: '0 1.5rem' }}><h2 style={{ marginBottom: '1.5rem' }}>Event videos</h2><div style={{ display: 'grid', gap: '2rem' }}>{(event.videos?.length ? event.videos : [{ id: 'featured', title, purpose: event.videoPurpose || 'Highlight', youtubeUrl: event.highlightYoutubeUrl, videoUrl: event.highlightVideoUrl }]).map(video => <article key={video.id}><p style={{ color: '#a35a28', fontWeight: 700 }}>{video.purpose}</p><h3 style={{ marginBottom: '0.75rem' }}>{video.title}</h3><VideoEmbed youtubeUrl={video.youtubeUrl} videoUrl={video.videoUrl} title={video.title || title} /></article>)}</div></section>}
+
 
         </main>
     );

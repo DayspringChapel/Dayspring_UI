@@ -7,6 +7,7 @@ import { useEvents } from '@/context/EventContext';
 import { HeroCountdown } from '@/components/CountdownTimer';
 import PageHero from './PageHero';
 import VideoEmbed from '@/components/VideoEmbed';
+import EventMediaDisplay from './EventMediaDisplay';
 
 export default function EventsSlideshowHero() {
     const { events, loading } = useEvents();
@@ -50,6 +51,7 @@ export default function EventsSlideshowHero() {
         : null;
 
     return (
+        <>
         <div className="relative w-full overflow-hidden bg-black" style={{ height: '88vh', minHeight: 520 }}>
             {/* Background image / highlight video */}
             {hasHighlightVideo ? (
@@ -169,5 +171,7 @@ export default function EventsSlideshowHero() {
                 </Link>
             </div>
         </div>
+        <EventMediaDisplay event={featured} compact />
+        </>
     );
 }
