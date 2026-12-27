@@ -8,7 +8,8 @@ const dateFormatter = new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: 
 const timeFormatter = new Intl.DateTimeFormat('en-GB', { hour: 'numeric', minute: '2-digit', hour12: true, timeZone: 'Africa/Lagos' });
 const eventKey = event => String(event.id || `${event.heading || event.title}:${eventStart(event)}`);
 
-export default function EventAnnouncementBanner({ events = [] }) {
+export default function EventAnnouncementBanner({ events: upcoming = [], notices = [] }) {
+    const events = [...upcoming, ...notices.map(item => ({ ...item, id: `notice:${item.id}`, heading: item.title, description: item.message, notice: true }))];
     const [paused, setPaused] = useState(false);
     const [position, setPosition] = useState({ id: null, lap: 0 });
     const [metrics, setMetrics] = useState({ viewport: 0, text: 0, seconds: 20 });
@@ -33,26 +34,27 @@ export default function EventAnnouncementBanner({ events = [] }) {
     }, [currentKey]);
 
     if (!event) return null;
-    const date = new Date(eventStart(event));
+    const date = event.notice ? null : new Date(eventStart(event));
+    const href = event.notice ? event.link : event.id ? `/content/event/${event.id}` : '/events';
     const title = event.heading || event.title || 'Upcoming event';
     const description = Array.from((event.description || '').replace(/\s+/g, ' ').trim());
-    const summary = description.slice(0, 160).join('') + (description.length > 160 ? '…' : '');
+    const summary = description.slice(0, event.notice ? 300 : 160).join('') + (description.length > (event.notice ? 300 : 160) ? '…' : '');
     function advance() {
         const next = events[(index + 1) % events.length];
         setPosition(previous => ({ id: eventKey(next), lap: previous.lap + 1 }));
     }
 
-    return <section className={styles.banner} aria-label="Upcoming events" data-paused={paused}
+    return <section className={styles.banner} aria-label={notices.length ? (upcoming.length ? 'Upcoming events and announcements' : 'Church announcements') : 'Upcoming events'} data-paused={paused}
         style={{ '--event-entry': `${metrics.viewport + 24}px`, '--event-duration': `${metrics.seconds}s` }}>
         <span className="sr-only">Event {index + 1} of {events.length}</span>
         <div ref={viewport} className={styles.viewport} onPointerDown={pointer => { if (pointer.pointerType === 'touch' && !pointer.target.closest('a')) setPaused(value => !value); }}>
             <div key={currentKey} ref={track} className={styles.track} data-ready={metrics.viewport > 0}
                 onAnimationEnd={animation => { if (animation.target === animation.currentTarget) advance(); }}>
-                <Link href={event.id ? `/content/event/${event.id}` : '/events'} prefetch={false} className={styles.item}>
+                {href ? <Link href={href} prefetch={false} className={styles.item}>
                     <strong>{title}</strong>{summary && <span> — {summary}</span>}
-                    <span> · </span><time dateTime={date.toISOString()}>{dateFormatter.format(date)} · {timeFormatter.format(date).toUpperCase()} WAT</time>
-                    <span> · View event →</span>
-                </Link>
+                    {date && <><span> · </span><time dateTime={date.toISOString()}>{dateFormatter.format(date)} · {timeFormatter.format(date).toUpperCase()} WAT</time></>}
+                    <span>{event.notice ? ' · Learn more →' : ' · View event →'}</span>
+                </Link> : <span className={styles.item}><strong>{title}</strong>{summary && <span> — {summary}</span>}</span>}
             </div>
         </div>
         <button type="button" className={`${styles.control} ${styles.pause}`} aria-label={paused ? 'Resume event announcements' : 'Pause event announcements'}

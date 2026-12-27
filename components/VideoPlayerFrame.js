@@ -1,11 +1,39 @@
 'use client';
 
-import {useCallback, useEffect, useLayoutEffect, useRef, useState} from 'react';
+import {useCallback, useEffect, useLayoutEffect, useId, useRef, useState} from 'react';
 import styles from './VideoPlayerFrame.module.css';
+import { usePersistentPlayers } from './PersistentPlayers';
 
-// Keep the original player in its React/DOM position. Reparenting a YouTube iframe
-// reloads it, so the universal mini player uses CSS rather than moving the iframe.
-export default function VideoPlayerFrame({children, title='Video', className='', style, containerRef, enabled=true, ready=true}) {
+function mediaKey(children) {
+    for (const child of Array.isArray(children) ? children : [children]) {
+        if (!child?.props) continue;
+        if (child.props.src || child.props.embed) return child.props.src || child.props.embed;
+        const nested = child.props.children && mediaKey(child.props.children);
+        if (nested) return nested;
+    }
+    return null;
+}
+
+export default function VideoPlayerFrame(props) {
+    const players = usePersistentPlayers();
+    if (!players || props.enabled === false) return <PlayerFrameCore {...props} />;
+    return <PersistentPlayerSlot {...props} players={players} />;
+}
+
+function PersistentPlayerSlot({ players, playerKey, containerRef, ...props }) {
+    const anchor = useRef(null), entry = useRef(null), id = useId(), latest = useRef(props);
+    useLayoutEffect(() => { latest.current = props; });
+    const key = playerKey || mediaKey(props.children) || props.title || id;
+    useLayoutEffect(() => {
+        const element = anchor.current;
+        entry.current = players.attach(id, element, PlayerFrameCore, latest.current, key);
+        return () => { players.detach(entry.current, element); entry.current = null; };
+    }, [players, id, key]);
+    useLayoutEffect(() => { players.update(entry.current, props); });
+    return <div ref={element => { anchor.current = element; if (containerRef) containerRef.current = element; }} data-player-slot="true" style={{width:'100%',aspectRatio:'16 / 9',...props.style}} />;
+}
+
+function PlayerFrameCore({children, title='Video', className='', style, containerRef, enabled=true, ready=true, onFloatingChange, onReturnToSource, returnRequest=0}) {
     const ownRef=useRef(null),button=useRef(null),anchor=useRef(null);
     const root=containerRef||ownRef;
     const [floating,setFloating]=useState(false),[ratio,setRatio]=useState('16 / 9');
@@ -14,6 +42,10 @@ export default function VideoPlayerFrame({children, title='Video', className='',
     const pinState=useRef(false),natural=useRef(null),played=useRef(false),suppressed=useRef(false),seen=useRef(false);
     const setPin=useCallback(value=>{pinState.current=value;setPinned(value);},[]);
     const fixed=floating||pinned;
+    const modeCallback=useRef(onFloatingChange);
+    useLayoutEffect(()=>{modeCallback.current=onFloatingChange;});
+    useLayoutEffect(()=>{modeCallback.current?.(floating);},[floating]);
+    useEffect(()=>{if(!returnRequest)return;const frame=requestAnimationFrame(()=>{suppressed.current=true;setPin(false);setFloating(false);root.current?.scrollIntoView({block:'center',behavior:'instant'});});return()=>cancelAnimationFrame(frame);},[returnRequest,root,setPin]);
 
     useLayoutEffect(()=>{
         const element=root.current;
@@ -100,6 +132,7 @@ export default function VideoPlayerFrame({children, title='Video', className='',
             if(box.width&&box.height)setRatio(`${box.width} / ${box.height}`);
             setFloating(true);
         }else{
+            if (onReturnToSource?.() === false) return;
             suppressed.current=true;setPin(false);
             setFloating(false);
             requestAnimationFrame(()=>{
@@ -132,6 +165,11 @@ export default function VideoPlayerFrame({children, title='Video', className='',
             {children}
             {enabled&&ready&&<div className={styles.controls} role="group" aria-label={`${title} player options`}>
                 <button ref={button} type="button" onClick={toggleMini} aria-pressed={fixed} title={fixed?'Return the player to its place on the page':'Keep watching in a floating player while scrolling'}>{fixed?'↙ Return to video':'▣ Mini player'}</button>
+                {floating&&<button type="button" aria-label="Close mini player" onClick={()=>{
+                    const element=root.current; element?.querySelector('video')?.pause();
+                    const frame=element?.querySelector('iframe'); if(frame?.src) { try { frame.contentWindow?.postMessage(JSON.stringify({event:'command',func:'pauseVideo',args:[]}),new URL(frame.src).origin); } catch {} }
+                    suppressed.current=true;setPin(false);setFloating(false);
+                }}>×</button>}
                 {native&&<button type="button" disabled={!loaded} aria-pressed={nativeActive} onClick={toggleNative} title={loaded?'Open the browser picture-in-picture window':'Play the video to enable picture-in-picture'}>{nativeActive?'Exit picture-in-picture':'Picture-in-picture'}</button>}
             </div>}
             {error&&<p className={styles.error} role="status">{error}</p>}

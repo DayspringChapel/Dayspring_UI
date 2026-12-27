@@ -1,6 +1,7 @@
 
 import './globals.css';
 import AppChrome from '@/components/layout/AppChrome';
+import PersistentPlayers from '@/components/PersistentPlayers';
 import { connection } from 'next/server';
 import ServiceWorkerRegister from '@/components/ServiceWorkerRegister';
 import InstallPrompt from '@/components/InstallPrompt';
@@ -26,7 +27,7 @@ export default async function RootLayout({ children }) {
       </head>
       <body>
         <ServiceWorkerRegister />
-        <AppChrome>{children}</AppChrome>
+        <PersistentPlayers><AppChrome>{children}</AppChrome></PersistentPlayers>
         <InstallPrompt />
       </body>
     </html>

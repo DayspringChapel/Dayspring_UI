@@ -51,7 +51,7 @@ export default function VideoEmbed({ youtubeUrl, videoUrl, title = 'Video', clas
     }, [fill, youtubeId]);
 
     if (youtubeId) {
-        const params = new URLSearchParams({ modestbranding: '1', rel: '0' });
+        const params = new URLSearchParams({ modestbranding: '1', rel: '0', enablejsapi: '1' });
         if (automatic || activated) {
             params.set('autoplay', '1');
         }
@@ -80,7 +80,7 @@ export default function VideoEmbed({ youtubeUrl, videoUrl, title = 'Video', clas
 
         return (
             <VideoPlayerFrame
-                key={youtubeId}
+                key={youtubeId} playerKey={`youtube:${youtubeId}`}
                 containerRef={containerRef} title={title} enabled={!autoplay} ready={near&&activated}
                 className={className}
                 style={{ ...fillStyle, overflow: 'hidden', background: '#000', ...style }}
@@ -101,7 +101,7 @@ export default function VideoEmbed({ youtubeUrl, videoUrl, title = 'Video', clas
 
     if (videoUrl) {
         return (
-            <VideoPlayerFrame key={videoUrl} containerRef={containerRef} title={title} enabled={!autoplay} ready={near} className={className} style={{...fillStyle,overflow:'hidden',background:'#000',...style}}><video
+            <VideoPlayerFrame playerKey={`video:${videoUrl}`} key={videoUrl} containerRef={containerRef} title={title} enabled={!autoplay} ready={near} className={className} style={{...fillStyle,overflow:'hidden',background:'#000',...style}}><video
                 src={near?(failedSource===videoUrl?videoUrl:deliveryVideo(videoUrl)):undefined}
                 onError={()=>setFailedSource(videoUrl)}
                 poster={near?videoPoster(videoUrl):undefined}

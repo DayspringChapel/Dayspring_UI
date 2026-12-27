@@ -8,11 +8,14 @@ import HamburgerButton from './HamburgerButton';
 import { useUpcomingEvents } from '@/lib/useUpcomingEvent';
 import EventAnnouncementBanner from './EventAnnouncementBanner';
 import LiveJumpNotice from './LiveJumpNotice';
+import ChristmasGreeting from './ChristmasGreeting';
+import useSiteNotices from '@/lib/useSiteNotices';
 
 export default function Navigation() {
     const [isMobileNavOpen, setIsMobileNavOpen] = useState(false);
     const light = usePathname() === '/live';
     const upcomingEvents = useUpcomingEvents();
+    const notices = useSiteNotices();
     const upcomingEvent = upcomingEvents[0] || null;
 
     const openMobileNav = () => setIsMobileNavOpen(true);
@@ -26,7 +29,8 @@ export default function Navigation() {
                     <HamburgerButton light={light} expanded={isMobileNavOpen} onClick={isMobileNavOpen ? closeMobileNav : openMobileNav} />
                 </div>
             </div>
-            <EventAnnouncementBanner events={upcomingEvents} />
+            <ChristmasGreeting greeting={notices.christmas?.greeting} />
+            <EventAnnouncementBanner events={upcomingEvents} notices={notices.messages} />
             <LiveJumpNotice />
             <MobileNav isOpen={isMobileNavOpen} onClose={closeMobileNav} upcomingEvent={upcomingEvent} />
         </header>

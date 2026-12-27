@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import apiClient from '@/lib/apiClient';
 import Image from 'next/image';
 import HeroSettings from '@/components/admin/HeroSettings';
+import PublicNoticesSettings from '@/components/admin/PublicNoticesSettings';
 import LivestreamWorkspace from '@/components/admin/LivestreamWorkspace';
 
 const PLATFORMS = [
@@ -67,6 +68,8 @@ const fieldStyle = (focused, color = '#F58634') => ({
 export default function SettingsPage() {
     const canManageLivestream = apiClient.hasPermission('CanManageLivestream');
     const canManageChatbot = apiClient.hasPermission('CanManageChatbot');
+    const userRole = apiClient.getUserData()?.role;
+    const canManageNotices = ['churchMedia','superAdmin'].includes(typeof userRole === 'string' ? userRole : userRole?.name);
     const canManageHero = apiClient.hasPermission('CanManageHero');
 
     const [config, setConfig] = useState({
@@ -240,6 +243,7 @@ export default function SettingsPage() {
                 </p>
             </div>
 
+            {canManageNotices && <PublicNoticesSettings />}
             {canManageHero && <HeroSettings />}
 
             {/* ── Live Stream Card ───────────────────────────────────────── */}
