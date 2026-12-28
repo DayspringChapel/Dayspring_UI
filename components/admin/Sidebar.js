@@ -271,6 +271,8 @@ export default function Sidebar({ isOpen, setIsOpen }) {
                 { title: 'Approval settings', path: '/admin/workflow-configuration', permission: 'workflows.manage' },
             ],
         },
+        { title: 'Banner service', path: '/admin/banners', roles: ['churchAdmin','churchMedia','superAdmin'] },
+        { title: 'Seasonal appearance', path: '/admin/seasonal-appearance', roles: ['churchAdmin','churchMedia','superAdmin'] },
         { title: 'Operations', path: '/admin/operations', permission: 'operations.view' },
 
         {

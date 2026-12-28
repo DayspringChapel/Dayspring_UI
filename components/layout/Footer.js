@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import Image from '@/components/PublicImage';
+import SeasonalLogo from './SeasonalLogo';
 import { useSocialLinks, whatsAppLink } from '@/lib/useSocialLinks';
 import { FacebookIcon, InstagramIcon, YouTubeIcon, WhatsAppIcon } from '@/components/icons/SocialIcons';
 import InstallAppButton from '@/components/InstallAppButton';
@@ -55,7 +55,7 @@ export default function Footer() {
         <footer className="bg-dark px-6 pt-16 pb-6 text-white md:px-12">
             <div className="mx-auto grid max-w-7xl grid-cols-1 gap-10 md:grid-cols-3">
                 <div className="space-y-5">
-                    <Image src="/logo.png" alt="DaySpring Chapel" width={210} height={110} className="h-[110px] w-[210px] object-contain" />
+                    <SeasonalLogo width={210} height={110} className="h-[110px] w-[210px] object-contain" />
                     <p className="text-sm leading-relaxed text-white/80">
                         DaySpring Chapel Obantoko,<br />
                         Conoil, Abeokuta, Ogun State, Nigeria

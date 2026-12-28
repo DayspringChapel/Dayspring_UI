@@ -12,3 +12,8 @@
 .floating .controls button { font-size:11px; padding:7px; }
 .error { position:absolute; bottom:46px; left:8px; right:8px; z-index:5; padding:10px; color:#fff; background:#172b43ed; font-size:12px; border-radius:8px; }
 @media(max-width:440px) { .frame .controls button { padding:7px 8px; font-size:11px; } }
+
+.floating[data-mini-positioned=true] { inset:var(--mini-y) auto auto var(--mini-x) !important; }
+.frame .controls .dragHandle { min-width:44px; padding:6px; cursor:grab; touch-action:none; user-select:none; -webkit-user-select:none; font-size:22px; }
+.floating[data-mini-dragging=true] .dragHandle { cursor:grabbing; }
+.floating[data-mini-dragging=true] iframe { pointer-events:none; }

@@ -1,0 +1,2 @@
+.logo { display:inline-block; position:relative; vertical-align:middle; max-width:100%; }
+.mark { position:absolute; width:32%; min-width:26px; max-width:48px; height:auto; right:-2px; top:-1px; pointer-events:none; transform:rotate(12deg); filter:drop-shadow(0 1px 2px #0003); }

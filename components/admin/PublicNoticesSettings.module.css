@@ -3,8 +3,10 @@
 .panel p { color:#526177; line-height:1.6; margin:10px 0; font-size:14px; }
 .panel fieldset { border:0; padding:0; margin:0; min-width:0; } .card { padding:18px; border:1px solid #dce3ed; border-radius:12px; margin:18px 0; background:#fafbfd; }
 .panel label { display:grid; gap:8px; margin:14px 0; font-size:14px; font-weight:650; min-width:0; } .panel .check { display:flex; align-items:center; gap:10px; }
-.panel input:not([type=checkbox]),.panel textarea { width:100%; min-width:0; padding:11px 12px; border:1px solid #bac7d7; background:#fff; color:#172b43; border-radius:8px; font:inherit; box-sizing:border-box; } .panel input[type=checkbox] { width:18px; height:18px; flex-shrink:0; accent-color:#a34714; }
+.panel input:not([type=checkbox]),.panel textarea,.panel select { width:100%; min-width:0; padding:11px 12px; border:1px solid #bac7d7; background:#fff; color:#172b43; border-radius:8px; font:inherit; box-sizing:border-box; } .panel input[type=checkbox] { width:18px; height:18px; flex-shrink:0; accent-color:#a34714; }
 .row { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px; } .toolbar { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-top:16px; }
 .panel button { min-height:44px; padding:10px 16px; border-radius:8px; border:1px solid #a34714; background:#a34714; color:#fff; font-weight:750; cursor:pointer; } .panel button:disabled { opacity:.5; cursor:not-allowed; } .panel .remove { background:#fff; color:#a11b2e; border-color:#d9a0a8; }
-.panel input:focus-visible,.panel textarea:focus-visible,.panel button:focus-visible { outline:3px solid #4386c5; outline-offset:2px; } .preview { margin:20px 0; } .panel .error { color:#a11b2e; } .panel .success { color:#17613f; }
+.panel select:focus-visible,.panel input:focus-visible,.panel textarea:focus-visible,.panel button:focus-visible { outline:3px solid #4386c5; outline-offset:2px; } .preview { margin:20px 0; } .panel .error { color:#a11b2e; } .panel .success { color:#17613f; }
 @media(max-width:640px) { .panel { padding:16px; } .row { grid-template-columns:minmax(0,1fr); gap:0; } .card { padding:14px; } }
+
+.logoPreview { display:flex; align-items:center; gap:24px; flex-wrap:wrap; background:#172b43; color:#fff; border-radius:12px; padding:20px; margin-bottom:16px; }

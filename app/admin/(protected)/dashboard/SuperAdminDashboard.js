@@ -150,6 +150,8 @@ export default function SuperAdminDashboard({ userName }) {
     ], hasPermission);
 
     const quickActions = withPermissionTiles([
+        {label:'Banner service',path:'/admin/banners',color:'#a61e32',icon:'📣'},
+        {label:'Seasonal appearance',path:'/admin/seasonal-appearance',color:'#9363ad',icon:'✦'},
         { label: 'Manage Members',  path: '/admin/members', color: '#7c3aed', icon: '👤', anyPermission: PERMISSION_GROUPS.members },
         { label: 'Approve Content', path: '/admin/approvals',      color: '#ef4444', icon: '✅', anyPermission: PERMISSION_GROUPS.approve },
         { label: 'Publishing',      path: '/admin/publishing',     color: '#3b82f6', icon: '📤', anyPermission: PERMISSION_GROUPS.publish },

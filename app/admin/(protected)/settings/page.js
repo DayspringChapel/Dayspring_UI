@@ -4,7 +4,8 @@ import { useState, useEffect } from 'react';
 import apiClient from '@/lib/apiClient';
 import Image from 'next/image';
 import HeroSettings from '@/components/admin/HeroSettings';
-import PublicNoticesSettings from '@/components/admin/PublicNoticesSettings';
+import Link from 'next/link';
+import {canManageSiteNotices} from '@/lib/siteNotices';
 import LivestreamWorkspace from '@/components/admin/LivestreamWorkspace';
 
 const PLATFORMS = [
@@ -68,8 +69,7 @@ const fieldStyle = (focused, color = '#F58634') => ({
 export default function SettingsPage() {
     const canManageLivestream = apiClient.hasPermission('CanManageLivestream');
     const canManageChatbot = apiClient.hasPermission('CanManageChatbot');
-    const userRole = apiClient.getUserData()?.role;
-    const canManageNotices = ['churchMedia','superAdmin'].includes(typeof userRole === 'string' ? userRole : userRole?.name);
+    const canManageNotices = canManageSiteNotices(apiClient.getUserData());
     const canManageHero = apiClient.hasPermission('CanManageHero');
 
     const [config, setConfig] = useState({
@@ -243,7 +243,7 @@ export default function SettingsPage() {
                 </p>
             </div>
 
-            {canManageNotices && <PublicNoticesSettings />}
+            {canManageNotices && <div className="mb-6 flex flex-wrap gap-4"><Link href="/admin/banners" className="rounded-lg bg-white px-5 py-3 font-bold text-slate-800">Banner service →</Link><Link href="/admin/seasonal-appearance" className="rounded-lg bg-white px-5 py-3 font-bold text-slate-800">Seasonal appearance →</Link></div>}
             {canManageHero && <HeroSettings />}
 
             {/* ── Live Stream Card ───────────────────────────────────────── */}

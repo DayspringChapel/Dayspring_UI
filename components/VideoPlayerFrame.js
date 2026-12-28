@@ -3,6 +3,7 @@
 import {useCallback, useEffect, useLayoutEffect, useId, useRef, useState} from 'react';
 import styles from './VideoPlayerFrame.module.css';
 import { usePersistentPlayers } from './PersistentPlayers';
+import { clampMiniPlayer } from '@/lib/miniPlayerPosition';
 
 function mediaKey(children) {
     for (const child of Array.isArray(children) ? children : [children]) {
@@ -37,6 +38,8 @@ function PlayerFrameCore({children, title='Video', className='', style, containe
     const ownRef=useRef(null),button=useRef(null),anchor=useRef(null);
     const root=containerRef||ownRef;
     const [floating,setFloating]=useState(false),[ratio,setRatio]=useState('16 / 9');
+    const [miniPosition,setMiniPosition]=useState(null),[dragging,setDragging]=useState(false);
+    const drag=useRef(null);
     const [native,setNative]=useState(false),[loaded,setLoaded]=useState(false),[nativeActive,setNativeActive]=useState(false),[error,setError]=useState('');
     const [pinned,setPinned]=useState(false),[pinBox,setPinBox]=useState({top:0,left:0,width:0,height:0});
     const pinState=useRef(false),natural=useRef(null),played=useRef(false),suppressed=useRef(false),seen=useRef(false);
@@ -143,6 +146,45 @@ function PlayerFrameCore({children, title='Video', className='', style, containe
         }
     }
 
+    function visibleViewport() {
+        const viewport=window.visualViewport;
+        return {left:viewport?.offsetLeft||0,top:viewport?.offsetTop||0,width:viewport?.width||innerWidth,height:viewport?.height||innerHeight};
+    }
+    function moveMini(position) {
+        const box=root.current?.getBoundingClientRect();
+        if(box)setMiniPosition(clampMiniPlayer(position,box,visibleViewport()));
+    }
+    function startDrag(event) {
+        if(event.button!==0||event.isPrimary===false)return;
+        event.preventDefault();event.currentTarget.focus({preventScroll:true});
+        const box=root.current.getBoundingClientRect();
+        drag.current={pointer:event.pointerId,x:event.clientX,y:event.clientY,left:box.left,top:box.top};
+        event.currentTarget.setPointerCapture(event.pointerId);setDragging(true);
+    }
+    function dragMini(event) {
+        const start=drag.current;if(!start||start.pointer!==event.pointerId)return;
+        moveMini({x:start.left+event.clientX-start.x,y:start.top+event.clientY-start.y});
+    }
+    function endDrag(event) {
+        if(drag.current?.pointer!==event.pointerId)return;
+        drag.current=null;setDragging(false);
+        if(event.currentTarget.hasPointerCapture(event.pointerId))event.currentTarget.releasePointerCapture(event.pointerId);
+    }
+    function keyboardMove(event) {
+        if(event.key==='Home'){event.preventDefault();setMiniPosition(null);return;}
+        const direction={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[event.key];
+        if(!direction)return;event.preventDefault();event.stopPropagation();
+        const box=root.current.getBoundingClientRect(),step=event.shiftKey?64:16;
+        moveMini({x:box.left+direction[0]*step,y:box.top+direction[1]*step});
+    }
+    useEffect(()=>{
+        if(!floating)return;
+        const keepVisible=()=>{const box=root.current?.getBoundingClientRect();if(!box)return;setMiniPosition(previous=>{if(!previous)return previous;const next=clampMiniPlayer(previous,box,visibleViewport());return next.x===previous.x&&next.y===previous.y?previous:next;});};
+        const resize=new ResizeObserver(keepVisible);resize.observe(root.current);
+        window.addEventListener('resize',keepVisible);window.visualViewport?.addEventListener('resize',keepVisible);window.visualViewport?.addEventListener('scroll',keepVisible);
+        return()=>{resize.disconnect();window.removeEventListener('resize',keepVisible);window.visualViewport?.removeEventListener('resize',keepVisible);window.visualViewport?.removeEventListener('scroll',keepVisible);};
+    },[floating,root]);
+
     async function toggleNative(){
         const video=root.current?.querySelector('video');
         if(!video)return;
@@ -161,9 +203,10 @@ function PlayerFrameCore({children, title='Video', className='', style, containe
     return <>
         <span ref={anchor} aria-hidden="true" style={{display:'block',width:'100%',height:0}}/>
         {fixed&&style?.position!=='absolute'&&<div aria-hidden="true" style={{width:'100%',aspectRatio:ratio}}/>}
-        <div ref={root} className={`${styles.frame} ${className} ${floating?styles.floating:pinned?styles.pinned:''}`} style={{position:'relative',width:'100%',aspectRatio:'16 / 9',...style,'--pin-top':`${pinBox.top}px`,'--pin-left':`${pinBox.left}px`,'--pin-width':`${pinBox.width}px`,'--pin-height':`${pinBox.height}px`}} data-mini-player={floating?'true':undefined} data-pinned-player={pinned?'true':undefined}>
+        <div ref={root} className={`${styles.frame} ${className} ${floating?styles.floating:pinned?styles.pinned:''}`} style={{position:'relative',width:'100%',aspectRatio:'16 / 9',...style,'--pin-top':`${pinBox.top}px`,'--pin-left':`${pinBox.left}px`,'--pin-width':`${pinBox.width}px`,'--pin-height':`${pinBox.height}px`,'--mini-x':`${miniPosition?.x||0}px`,'--mini-y':`${miniPosition?.y||0}px`}} data-mini-player={floating?'true':undefined} data-mini-positioned={floating&&miniPosition?'true':undefined} data-mini-dragging={dragging?'true':undefined} data-pinned-player={pinned?'true':undefined}>
             {children}
             {enabled&&ready&&<div className={styles.controls} role="group" aria-label={`${title} player options`}>
+                {floating&&<button type="button" className={styles.dragHandle} aria-label="Move mini player" title="Drag to move. Use arrow keys to move, Shift for larger steps, or Home to reset." onPointerDown={startDrag} onPointerMove={dragMini} onPointerUp={endDrag} onPointerCancel={endDrag} onLostPointerCapture={endDrag} onKeyDown={keyboardMove}><span aria-hidden="true">✥</span></button>}
                 <button ref={button} type="button" onClick={toggleMini} aria-pressed={fixed} title={fixed?'Return the player to its place on the page':'Keep watching in a floating player while scrolling'}>{fixed?'↙ Return to video':'▣ Mini player'}</button>
                 {floating&&<button type="button" aria-label="Close mini player" onClick={()=>{
                     const element=root.current; element?.querySelector('video')?.pause();

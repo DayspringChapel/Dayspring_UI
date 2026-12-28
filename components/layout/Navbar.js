@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import Image from '@/components/PublicImage';
+import SeasonalLogo from './SeasonalLogo';
 import { usePathname } from 'next/navigation';
 import useLiveStatus from '@/lib/useLiveStatus';
 import EventsNavLink from './EventsNavLink';
@@ -27,7 +27,7 @@ export default function Navbar({ upcomingEvent }) {
             aria-label="Primary navigation"
         >
             <Link href="/" className="block" aria-label="DaySpring Chapel home">
-                <Image src="/logo.png" alt="DaySpring Chapel" width={92} height={50} className="h-[50px] w-[92px]" priority />
+                <SeasonalLogo width={92} height={50} className="h-[50px] w-[92px]" priority />
             </Link>
 
             <ul className="hidden items-center gap-6 md:flex">

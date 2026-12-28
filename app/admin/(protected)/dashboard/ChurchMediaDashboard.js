@@ -153,6 +153,8 @@ export default function ChurchMediaDashboard({ userName }) {
     ];
 
     const quickActions = withPermissionTiles([
+        {label:'Banner service',path:'/admin/banners',color:'#a61e32',icon:'📣'},
+        {label:'Seasonal appearance',path:'/admin/seasonal-appearance',color:'#9363ad',icon:'✦'},
         { label: 'Upload Media', path: '/admin/media/create', color: '#db2777', icon: '⬆️', permission: 'CanUploadContent' },
         { label: 'My Content',   path: '/admin/media',        color: '#7c3aed', icon: '🎬', anyPermission: PERMISSION_GROUPS.media },
         { label: 'Workflow',     path: '/admin/workflow',     color: '#0369a1', icon: '🔄', anyPermission: PERMISSION_GROUPS.workflow },

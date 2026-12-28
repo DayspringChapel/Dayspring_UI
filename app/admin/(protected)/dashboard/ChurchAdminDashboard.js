@@ -155,6 +155,8 @@ export default function ChurchAdminDashboard({ userName }) {
     ], hasPermission);
 
     const quickActions = withPermissionTiles([
+        {label:'Banner service',path:'/admin/banners',color:'#a61e32',icon:'📣'},
+        {label:'Seasonal appearance',path:'/admin/seasonal-appearance',color:'#9363ad',icon:'✦'},
         { label: 'Manage Members', path: '/admin/members', color: '#0d9488', icon: '👤', anyPermission: PERMISSION_GROUPS.members },
         { label: 'Appointments', path: '/admin/appointments',   color: '#be123c', icon: '📋', permission: 'CanManageAppointment' },
         { label: 'Requisitions', path: '/admin/requisitions',   color: '#f59e0b', icon: '📝', permission: 'CanManageRequisition' },
