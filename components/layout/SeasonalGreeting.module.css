@@ -1,4 +1,0 @@
-.greeting { display:flex; align-items:center; justify-content:center; gap:18px; padding:10px 20px; background:#fff5da; color:#254c3b; border-block:1px solid #d9bc76; font-size:13px; line-height:1.5; text-align:center; }
-.greeting strong { font-weight:800; color:#8c2432; }
-.star { color:#9a691e; font-size:23px; flex-shrink:0; }
-@media(max-width:600px) { .greeting { gap:10px; padding:8px 12px; font-size:12px; } .greeting strong { display:block; } .divider { display:none; } }

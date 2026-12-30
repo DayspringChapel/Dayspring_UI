@@ -8,8 +8,8 @@ import HamburgerButton from './HamburgerButton';
 import { useUpcomingEvents } from '@/lib/useUpcomingEvent';
 import EventAnnouncementBanner from './EventAnnouncementBanner';
 import LiveJumpNotice from './LiveJumpNotice';
-import SeasonalGreeting from './SeasonalGreeting';
 import {useSeasonalAppearance} from './SeasonalContext';
+import {visibleBannerEvents} from '@/lib/siteNotices';
 
 export default function Navigation() {
     const [isMobileNavOpen, setIsMobileNavOpen] = useState(false);
@@ -29,8 +29,7 @@ export default function Navigation() {
                     <HamburgerButton light={light} expanded={isMobileNavOpen} onClick={isMobileNavOpen ? closeMobileNav : openMobileNav} />
                 </div>
             </div>
-            <SeasonalGreeting season={notices.season} />
-            <EventAnnouncementBanner events={notices.includeUpcomingEvents?upcomingEvents:[]} notices={notices.messages} />
+            <EventAnnouncementBanner events={visibleBannerEvents(upcomingEvents,notices)} notices={notices.messages} />
             <LiveJumpNotice />
             <MobileNav isOpen={isMobileNavOpen} onClose={closeMobileNav} upcomingEvent={upcomingEvent} />
         </header>

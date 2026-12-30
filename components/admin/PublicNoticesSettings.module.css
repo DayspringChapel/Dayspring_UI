@@ -10,3 +10,15 @@
 @media(max-width:640px) { .panel { padding:16px; } .row { grid-template-columns:minmax(0,1fr); gap:0; } .card { padding:14px; } }
 
 .logoPreview { display:flex; align-items:center; gap:24px; flex-wrap:wrap; background:#172b43; color:#fff; border-radius:12px; padding:20px; margin-bottom:16px; }
+
+.messageList { display:grid; gap:14px; padding:0; margin:18px 0; list-style:none; }
+.messageCard { border:1px solid #dce3ed; border-radius:12px; padding:18px; background:#fff; min-width:0; }
+.messageCard .toolbar { margin-top:0; }.messageText { white-space:pre-wrap; overflow-wrap:anywhere; }.panel .schedule { font-size:12px; color:#5b697b; }
+.badge { display:inline-block; padding:5px 10px; border-radius:20px; background:#eef2f7; color:#44566d; font-size:12px; font-weight:750; }
+.badge[data-status=Displaying] { background:#e2f4e9; color:#17643b; }.badge[data-status=Scheduled] { background:#fff1d2; color:#7c550a; }
+.actions { display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-top:16px; }.actions a { padding:10px 12px; color:#934116; font-weight:700; text-decoration:underline; }
+.empty { padding:22px; border:1px dashed #c5cfdb; border-radius:12px; text-align:center; }
+.dialog { width:min(720px,94vw); max-height:92dvh; margin:auto; padding:0; color:#172b43; border:1px solid #dce3ed; border-radius:16px; background:#fff; overflow:auto; overscroll-behavior:contain; }
+.dialog::backdrop { background:#0c1929bf; }.modalBody { padding:24px; }.modalBody h3 { font-size:20px; font-weight:800; margin:0; }
+.palette { display:flex; gap:18px; flex-wrap:wrap; }.palette span { display:flex; align-items:center; gap:8px; font-size:13px; }.palette i { display:block; width:24px; height:24px; border:1px solid #bac7d7; border-radius:50%; }
+@media(max-width:600px) { .modalBody { padding:16px; }.messageCard { padding:14px; }.actions button { flex:1; } }

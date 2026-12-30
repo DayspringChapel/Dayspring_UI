@@ -1,6 +1,4 @@
-.chrome[data-season=christmas] { --season-accent:#b68a35; --season-soft:#fff5dc; }
-.chrome[data-season=new-year] { --season-accent:#c8a34d; --season-soft:#fff7df; }
-.chrome[data-season=easter] { --season-accent:#9563bb; --season-soft:#f4edfc; }
 .chrome[data-season] > header::before { content:''; display:block; height:3px; background:var(--season-accent); }
-.chrome[data-season] > footer { border-top:4px solid var(--season-accent); }
-.chrome[data-season] > main { border-bottom:5px solid var(--season-soft); }
+.chrome[data-season] > header nav[aria-label="Primary navigation"] { background:var(--season-nav) !important; color:var(--season-ink) !important; border-bottom:1px solid var(--season-accent); }
+.chrome[data-season] > footer { border-top:4px solid var(--season-accent); background:var(--season-footer); }
+.chrome[data-season] > main { border-bottom:5px solid var(--season-nav); }
