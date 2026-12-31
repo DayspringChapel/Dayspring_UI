@@ -73,6 +73,7 @@ export default function SettingsPage() {
     const canManageHero = apiClient.hasPermission('CanManageHero');
 
     const [config, setConfig] = useState({
+        livePageTitle: '',
         youTubeAutoDetect: true,
         youTubeBroadcastCreated: false,
         youtube:   { active: false, url: '', description: '' },
@@ -106,6 +107,7 @@ export default function SettingsPage() {
         apiClient.getLivestreamSettings()
             .then((d) => {
                 setConfig({
+                    livePageTitle: d.livePageTitle || '',
                     youTubeAutoDetect: d.youTubeAutoDetect ?? true,
                     youTubeBroadcastCreated: d.youTubeBroadcastCreated ?? false,
                     youtube:   { active: false, url: '', description: '', ...d.youtube },
@@ -255,6 +257,7 @@ export default function SettingsPage() {
             }}>
                 <LivestreamWorkspace
                     config={config}
+                    setLivePageTitle={(value) => setConfig(previous => ({ ...previous, livePageTitle: value }))}
                     setAutomatic={(value) => setConfig(previous => ({ ...previous, youTubeAutoDetect: value }))}
                     update={update} createYouTube={startYouTube} stopYouTube={stopYouTube}
                     busy={ytBusy} error={ytError} encoder={ytStream} platforms={PLATFORMS}

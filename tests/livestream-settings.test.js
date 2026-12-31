@@ -15,6 +15,11 @@ test('cleared platform settings keep stable defaults and exclude unrelated serve
     assert.equal(result.hideWatchOnline, true);
     assert.equal(result.social.youTubeChannelId, '');
     assert.equal('unrelated' in result, false);
+    assert.equal(result.livePageTitle, '');
+});
+
+test('custom live page heading survives the public response normalization', () => {
+    assert.equal(normalizeLivestreamSettings({ livePageTitle: 'Sunday celebration' }).livePageTitle, 'Sunday celebration');
 });
 
 test('automatic/manual choice and provider playback restrictions survive normalization', () => {

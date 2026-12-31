@@ -32,13 +32,24 @@ try {
             settings.youTubeBroadcastCreated = false; settings.youTube.active = false;
             return json({ success: true, errorMessage: null });
         }
-        if (url.pathname.endsWith('/site-settings/livestream')) return json(settings);
+        if (url.pathname.endsWith('/site-settings/livestream')) {
+            if (route.request().method() === 'PUT') settings.livePageTitle = route.request().postDataJSON().livePageTitle;
+            return json(settings);
+        }
         if (url.pathname.startsWith('/api/')) return json([]);
         return route.continue();
     });
     const page = await context.newPage(), errors = [];
     page.on('pageerror', error => errors.push(error.message));
     await page.goto(`${origin}/admin/settings`);
+    const liveTitle = page.getByPlaceholder('Live service | Dayspring Chapel', { exact: true });
+    await liveTitle.fill('Sunday celebration at Dayspring');
+    await page.getByRole('button', { name: 'Save Settings', exact: true }).click();
+    await page.getByText('✓ Saved', { exact: true }).waitFor();
+    assert.equal(settings.livePageTitle, 'Sunday celebration at Dayspring');
+    await page.reload();
+    await liveTitle.waitFor();
+    await page.waitForFunction(() => document.querySelector('input[placeholder="Live service | Dayspring Chapel"]')?.value === 'Sunday celebration at Dayspring');
     const create = page.getByRole('button', { name: 'Create a YouTube broadcast', exact: true });
     const stop = page.getByRole('button', { name: 'Stop / cancel YouTube broadcast', exact: true });
     await create.waitFor(); await create.click();

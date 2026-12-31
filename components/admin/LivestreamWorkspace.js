@@ -7,7 +7,7 @@ import LivestreamShare from '@/components/LivestreamShare';
 import AdminConfirm, { useConfirm } from './AdminConfirm';
 import styles from './LivestreamWorkspace.module.css';
 
-export default function LivestreamWorkspace({ config, setAutomatic, update, createYouTube, stopYouTube, busy, error, encoder, platforms }) {
+export default function LivestreamWorkspace({ config, setAutomatic, setLivePageTitle, update, createYouTube, stopYouTube, busy, error, encoder, platforms }) {
     const [tab, setTab] = useState('youtube');
     const [provider, setProvider] = useState(null);
     const [refreshKey, setRefreshKey] = useState(0);
@@ -39,6 +39,10 @@ export default function LivestreamWorkspace({ config, setAutomatic, update, crea
         <header className={styles.heading}><div><p className={styles.eyebrow}>Broadcast workspace</p><h2>Live streaming</h2><p>Choose your source, manage YouTube broadcasts and control what visitors can watch.</p></div></header>
         {apiClient.hasPermission('CanViewReports') && <Link href="/admin/live-analytics">View livestream analytics ↗</Link>}
         <LivestreamShare />
+        <label className={styles.field}>Live page title
+            <input type="text" maxLength={200} value={config.livePageTitle || ''} onChange={event => setLivePageTitle(event.target.value)} placeholder="Live service | Dayspring Chapel" aria-describedby="live-title-help" />
+            <small id="live-title-help">Overrides the heading beneath the live player. Leave blank to use the YouTube service title automatically, or the default heading when unavailable. Recorded videos keep their own titles. Select Save Settings below to apply.</small>
+        </label>
         <div className={styles.tabs} role="tablist" aria-label="Livestream sections">{[['youtube', 'YouTube'], ['obs', 'OBS · direct website'], ['links', 'Other live links']].map(([id, label]) => <button key={id} id={`stream-tab-${id}`} type="button" role="tab" aria-selected={tab === id} aria-controls={`stream-panel-${id}`} onClick={() => { setTab(id); setReveal(false); setCopied(''); }}>{label}</button>)}</div>
         <div role="tabpanel" id={`stream-panel-${tab}`} aria-labelledby={`stream-tab-${tab}`}>
             {tab === 'youtube' && <article className={styles.card}>
