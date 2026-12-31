@@ -31,7 +31,7 @@ try{
   assert.deepEqual(await months.locator('summary').allTextContents(),['November 20261 comment','October 20261 comment']);
   assert.equal(await months.locator('details').first().getAttribute('open'),'');assert.equal(await months.locator('details').nth(1).getAttribute('open'),null);
   await months.locator('summary').nth(1).click();await page.getByText('October prayer',{exact:true}).waitFor({state:'visible'});
-  await page.getByRole('textbox',{name:'Add a comment'}).fill('Amen from the website');await page.getByRole('button',{name:'Post comment',exact:true}).click();await page.getByText('Amen from the website',{exact:true}).waitFor({state:'visible'});
+  await page.getByRole('textbox',{name:'Your name (required)',exact:true}).fill('Grace');await page.getByRole('textbox',{name:'Add a comment'}).fill('Amen from the website');await page.getByRole('button',{name:'Post comment',exact:true}).click();await page.getByText('Amen from the website',{exact:true}).waitFor({state:'visible'});
   assert.equal(await months.locator('summary').first().textContent(),'November 20262 comments');
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
   await page.goto(`${origin}/admin/comments`,{waitUntil:'domcontentloaded'});await months.locator('summary').first().waitFor();

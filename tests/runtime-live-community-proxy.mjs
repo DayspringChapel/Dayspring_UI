@@ -39,8 +39,13 @@ try {
     const text = '🙏'.repeat(60);
     const posted = await fetch(`${endpoint}/comments`, { method: 'POST', headers, body: JSON.stringify({ name: 'Viewer', text, videoId: 'otherstream' }) });
     assert.equal(posted.status, 200); assert.equal((await posted.json()).held, true); assert.equal(lastComment.videoId, id); assert.equal(lastComment.text, text);
-    const anonymous = await fetch(`${endpoint}/comments`, { method: 'POST', headers, body: JSON.stringify({ text:'Anonymous 🙏' }) });
-    assert.equal(anonymous.status, 200); assert.equal(lastComment.name, null);
+    const beforeInvalid = calls;
+    for (const name of [undefined, null, '', '   ', 123]) {
+        const invalid = await fetch(`${endpoint}/comments`, { method: 'POST', headers, body: JSON.stringify({ name, text:'Amen 🙏' }) });
+        assert.equal(invalid.status, 400);
+        assert.equal((await invalid.json()).message, 'Please enter your name.');
+    }
+    assert.equal(calls, beforeInvalid, 'Nameless comments must never reach the backend.');
     assert.equal((await fetch(`${endpoint}/comments`, {method:'POST',headers,body:JSON.stringify({text:'x'.repeat(141)})})).status,400);
     const heartbeat={platform:'youtube',sourceUrl:`https://youtu.be/${id}`,sessionId:'a'.repeat(32),sequence:1,state:'playing',device:'mobile',referrer:'direct'};
     const audience=await fetch(`${origin}/api/live-analytics/heartbeat`,{method:'POST',headers,body:JSON.stringify(heartbeat)});

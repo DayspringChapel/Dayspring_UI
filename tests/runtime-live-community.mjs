@@ -42,22 +42,24 @@ try {
         assert.equal(await page.getByTitle('YouTube live chat', {exact:true}).count(),0);
         assert.equal(await page.getByText('Website', {exact:true}).count(),0);
         const like = page.getByRole('button', { name: /^Like/ }); await like.click();
-        await page.waitForFunction(() => document.querySelector('[aria-label="Live reactions"] button')?.getAttribute('aria-pressed') === 'true');
-        await page.reload(); await page.getByRole('heading', { name: 'Join the conversation' }).waitFor();
-        await page.waitForFunction(() => document.querySelector('[aria-label="Live reactions"] button')?.getAttribute('aria-pressed') === 'true');
-        await like.click(); await page.waitForFunction(() => document.querySelector('[aria-label="Live reactions"] button')?.getAttribute('aria-pressed') === 'false');
+        await page.waitForFunction(() => document.querySelector('[aria-label="Video reactions"] button')?.getAttribute('aria-pressed') === 'true');
+        await page.reload(); await page.getByRole('heading', { name: /^Live chat/ }).waitFor();
+        await page.waitForFunction(() => document.querySelector('[aria-label="Video reactions"] button')?.getAttribute('aria-pressed') === 'true');
+        await like.click(); await page.waitForFunction(() => document.querySelector('[aria-label="Video reactions"] button')?.getAttribute('aria-pressed') === 'false');
         fail = true; await page.getByRole('button', { name: /^Amen/ }).click();
         await page.getByRole('alert').filter({ hasText: 'Synthetic reaction outage' }).waitFor(); assert.deepEqual(mine, []);
         await page.getByRole('button', { name: 'Refresh reactions' }).click();
         await page.getByRole('alert').filter({ hasText: 'Synthetic reaction outage' }).waitFor({ state: 'hidden' });
-        await page.getByLabel('Your name (optional)', { exact: true }).fill(''); await page.getByLabel('Add a comment', { exact: true }).fill('Amen ');
+        await page.getByLabel('Your name (required)', { exact: true }).fill('   '); await page.getByLabel('Add a comment', { exact: true }).fill('Amen ');
         await page.getByRole('button', { name: 'Add prayer emoji' }).click(); await page.getByRole('button', { name: 'Post comment', exact: true }).click();
+        await page.getByText('Please enter your name.', { exact: true }).waitFor(); assert.equal(posted, '');
+        await page.getByLabel('Your name (required)', { exact: true }).fill('Daniel');
+        await page.getByRole('button', { name: 'Post comment', exact: true }).click();
         await page.getByText('Comment posted.', { exact: true }).waitFor(); assert.equal(posted, 'Amen 🙏');
         await page.getByText('Amen 🙏', { exact: true }).waitFor();
-        await page.getByText('Anonymous1', {exact:true}).waitFor();
-        await page.getByText('You are Anonymous1 for this broadcast.', {exact:true}).waitFor();
+        await page.getByText('Daniel', {exact:true}).waitFor();
         assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), `Overflow at ${width}px`);
         assert.equal(authReads, 0); assert.deepEqual(errors, []); await context.close();
     }
-    console.log('PASS: unified live conversation, imported comments without source badges, saved reactions, failure recovery and optional-name emoji comments on mobile/desktop.');
+    console.log('PASS: unified live conversation, imported comments, saved reactions, failure recovery and required-name emoji comments on mobile/desktop.');
 } finally { await browser.close(); }

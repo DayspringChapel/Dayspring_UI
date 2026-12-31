@@ -50,7 +50,6 @@ export default function CommentsPanel({ videoId, live = false, compact = false }
     const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
 
     const [name, setName] = useState('');
-    const [anonymousName, setAnonymousName] = useState('');
     const [sharingState, setSharingState] = useState('');
     const maxText = live ? 140 : MAX_TEXT;
     const [text, setText] = useState('');
@@ -64,7 +63,7 @@ export default function CommentsPanel({ videoId, live = false, compact = false }
     const load = useCallback(async () => {
         try {
             let data;
-            if (live) { const response = await fetch(`/api/live-engagement/${videoId}/comments`, { cache: 'no-store', signal: AbortSignal.timeout(15000) }); if (!response.ok) throw new Error('Comments are unavailable.'); const value = await response.json(); data = Array.isArray(value) ? value : value.comments; if (mounted.current) { setAnonymousName(value.anonymousName || ''); setSharingState(value.sharingWarning ? 'Uncertain' : value.sharingState || ''); } }
+            if (live) { const response = await fetch(`/api/live-engagement/${videoId}/comments`, { cache: 'no-store', signal: AbortSignal.timeout(15000) }); if (!response.ok) throw new Error('Comments are unavailable.'); const value = await response.json(); data = Array.isArray(value) ? value : value.comments; if (mounted.current) { setSharingState(value.sharingWarning ? 'Uncertain' : value.sharingState || ''); } }
             else data = await apiClient.getVideoComments(videoId);
             if (!mounted.current) return;
             if (!Array.isArray(data)) throw new Error('Comments are unavailable.');
@@ -91,6 +90,7 @@ export default function CommentsPanel({ videoId, live = false, compact = false }
         setNotice('');
 
         const errors = {};
+        if (!name.trim()) errors.name = 'Please enter your name.';
         if (!text.trim()) errors.text = 'Please write a comment.';
         if (Object.keys(errors).length) { setFieldErrors(errors); return; }
 
@@ -139,11 +139,11 @@ export default function CommentsPanel({ videoId, live = false, compact = false }
     const commentForm = (
 <form onSubmit={handleSubmit} noValidate className="space-y-3 mb-6">
                 <div>
-                    <label htmlFor="comment-name" className="block text-sm font-semibold text-gray-700 mb-1">Your name (optional)</label>
-                    <input id="comment-name" type="text" value={name} maxLength={MAX_NAME}
+                    <label htmlFor="comment-name" className="block text-sm font-semibold text-gray-700 mb-1">Your name (required)</label>
+                    <input id="comment-name" type="text" required value={name} maxLength={MAX_NAME} aria-invalid={!!fieldErrors.name} aria-describedby={fieldErrors.name ? 'comment-name-error' : undefined}
                         onChange={(e) => { setName(e.target.value); setFieldErrors((p) => ({ ...p, name: '' })); }}
-                        className={inputClass(fieldErrors.name)} placeholder={live ? anonymousName || "Leave blank to join anonymously" : "Your name"} autoComplete="name" />
-                    {fieldErrors.name && <p className="text-red-500 text-sm mt-1">{fieldErrors.name}</p>}
+                        className={inputClass(fieldErrors.name)} placeholder="Your name" autoComplete="name" />
+                    {fieldErrors.name && <p id="comment-name-error" role="alert" className="text-red-500 text-sm mt-1">{fieldErrors.name}</p>}
                 </div>
                 <div>
                     <div className="flex items-center justify-between mb-1">
@@ -183,7 +183,6 @@ export default function CommentsPanel({ videoId, live = false, compact = false }
             </div>
 
             {live && <p className="text-sm text-gray-600 mb-4">Messages are public and moderated. By posting, you agree that Dayspring may share your message in YouTube live chat through the church account, with your display name in the message.</p>}
-            {live && anonymousName && !name.trim() && <p className="text-sm text-gray-600 mb-3">You are {anonymousName} for this broadcast.</p>}
             {live && ['Unavailable', 'Uncertain'].includes(sharingState) && <p role="status" className="text-sm text-amber-700 mb-3">{sharingState === 'Uncertain' ? 'Your comment is saved here, but its delivery to YouTube could not be confirmed.' : 'Live chat sharing is temporarily unavailable. Comments are still saved here.'}</p>}
             {!compact && commentForm}
 
